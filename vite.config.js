@@ -11,10 +11,16 @@ export default defineConfig({
   build: {
     rollupOptions: {
       output: {
-        manualChunks: {
-          vendor: ['react', 'react-dom'],
-          firebase: ['firebase/app', 'firebase/auth', 'firebase/database'],
-          chart: ['chart.js']
+        manualChunks(id) {
+          if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
+            return 'vendor';
+          }
+          if (/node_modules[\\/]@?firebase[\\/]/.test(id)) {
+            return 'firebase';
+          }
+          if (/node_modules[\\/]chart\.js[\\/]/.test(id)) {
+            return 'chart';
+          }
         }
       }
     }
