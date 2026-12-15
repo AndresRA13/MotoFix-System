@@ -1,251 +1,185 @@
-# 🏍️ MotoFix Pro — Sistema Integral de Gestión para Talleres de Motocicletas
+# 🏍️ MotoFix Pro — Sistema Full Stack de Gestión para Talleres de Motocicletas
 
-![React](https://img.shields.io/badge/React-19.2-blue?logo=react&style=flat-square)
-![Vite](https://img.shields.io/badge/Vite-7.2-646CFF?logo=vite&style=flat-square)
+![React](https://img.shields.io/badge/React-19.3-blue?logo=react&style=flat-square)
+![Vite](https://img.shields.io/badge/Vite-8.4-646CFF?logo=vite&style=flat-square)
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?logo=tailwindcss&style=flat-square)
-![Firebase](https://img.shields.io/badge/Firebase-v13-FFCA28?logo=firebase&style=flat-square)
-![Status](https://img.shields.io/badge/Build-Passing-brightgreen?style=flat-square)
+![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933?logo=nodedotjs&style=flat-square)
+![MySQL](https://img.shields.io/badge/MySQL-Knex_Migrations-4479A1?logo=mysql&style=flat-square)
 
-**MotoFix Pro** es una solución web profesional, moderna y de alto rendimiento diseñada específicamente para talleres mecánicos de motocicletas, centros de servicio técnico y almacenes de repuestos.
+**MotoFix Pro** es una plataforma Full Stack profesional para la administración integral de talleres mecánicos de motocicletas y venta de repuestos.
 
-Construida con **React 19**, **Vite**, **Tailwind CSS v4** y sincronización reactiva en la nube mediante **Firebase Realtime Database & Authentication**, con persistencia local (_offline-first_). Presenta una interfaz oscura industrial con acentos neón ámbar (_Dark Industrial & Amber Neon_), optimizada tanto para computadores de escritorio como para tabletas y dispositivos móviles en el taller.
-
----
-
-## ✨ Características y Módulos Principales
-
-### 1. 📊 Dashboard General & Métricas en Vivo (`/dashboard`)
-
-- **8 Tarjetas KPI en Tiempo Real**:
-  - 🔧 **Órdenes Activas**: Cantidad actual de motocicletas en reparación o diagnóstico.
-  - 💵 **Ingresos de Hoy**: Facturación generada en la fecha actual (órdenes cobradas + ventas directas).
-  - 📅 **Ingresos de la Semana**: Recaudo acumulado en los últimos 7 días.
-  - ⚠️ **Alertas de Stock**: Repuestos que se encuentran en o por debajo de su stock mínimo.
-  - 📈 **Ingresos del Mes**: Facturación acumulada durante el mes calendario en curso.
-  - 💰 **Facturación Total Histórica**: Total de ventas acumuladas registradas en el sistema.
-  - 🛒 **Ventas Mostrador Hoy**: Ventas rápidas de repuestos directos realizadas en el día.
-  - 🏆 **Mecánico Estrella**: Técnico con mayor volumen de órdenes y servicios asignados.
-- **Gráfica Interactiva de Estados**: Visualización tipo dona (_Doughnut Chart_) con Chart.js para seguimiento visual de motos en recepción, diagnóstico, reparación y listas para entrega.
-- **Feed de Actividad Reciente**: Registro de últimos movimientos y órdenes registradas en el taller.
-- **Tabla Rápida de Órdenes & Monitor de Repuestos Críticos**.
+Construida con **React 19**, **Vite 8**, **Tailwind CSS v4** en el frontend y un backend REST con **Node.js + Express 5 + MySQL (XAMPP en local / Railway en la nube)**, migraciones versionadas con **Knex**, autenticación **JWT**, control de acceso por roles, **Kardex de inventario**, **arqueo de caja**, **comisiones de mecánicos** y **portal público de seguimiento** para clientes.
 
 ---
 
-### 2. 📈 Reportes & Estadísticas por Período (`/reports`) _(Nuevo)_
+## ✨ Funcionalidades y Módulos
 
-- **Filtros Temporales Inteligentes**:
-  - Accesos rápidos de un clic: _Hoy_, _Ayer_, _Últimos 7 días_, _Últimos 30 días_, _Este mes_ y _Mes anterior_.
-  - Rango de fechas personalizado (_Desde_ — _Hasta_).
-- **8 KPIs Analíticos del Período**:
-  - Ingresos Totales filtrados.
-  - Facturación por Órdenes de Taller vs. Ventas Directas de Mostrador.
-  - Desglose de ingresos por Mano de Obra y Repuestos.
-  - Distribución por Métodos de Pago (Efectivo, Nequi / Transferencias, Tarjetas).
-- **Rankings Top 5**:
-  - 🥇 **Top Repuestos Más Vendidos**: Gráfico de barras porcentuales con unidades despachadas.
-  - 🥇 **Top Servicios Más Solicitados**: Servicios técnicos con mayor demanda.
-- **Exportación & Auditoría**:
-  - 📥 **Exportar a Excel (CSV)**: Descarga directa del balance completo con fórmulas de subtotales compatibles con Microsoft Excel.
-  - 🖨️ **Impresión / Exportar a PDF**: Generación de informe imprimible con diseño ejecutivo.
-  - Auditoría detallada de órdenes y ventas del período con cliente, placa, ítems y recaudo.
+### 1. 📊 Dashboard General & KPIs en Vivo (`/dashboard`)
+- **Métricas en tiempo real:** Órdenes activas, listas para entrega, alertas de stock mínimo, ingresos del día (órdenes + mostrador), semana, mes, total histórico y mejor mecánico del mes.
+- **Control por rol:** Los usuarios con rol `mecanico` ven únicamente indicadores operativos (sin cifras financieras ni ingresos).
+- **Gráfica de estados (`StatusChart`)**, monitor de bajo stock y feed de actividad reciente.
 
----
+### 2. 🔧 Órdenes de Trabajo Avanzadas (`/orders`)
+- **Recepción integral:** Cliente (cédula, nombre, teléfono), motocicleta (placa, marca, modelo, kilometraje, combustible) y checklist físico (casco, espejos, rayones, luces, aceite).
+- **Validación automática de stock:** Impide agregar repuestos sin existencias suficientes al crear o editar la orden.
+- **Flujo de cotización y aprobación:** Estados de aprobación (`aprobada` / `pendiente` / `rechazada`) y garantía configurable en días.
+- **Evidencia fotográfica:** Subida de fotos por etapa (`recepcion`, `diagnostico`, `entrega`) con compresión automática en cliente y almacenamiento en disco (`/uploads/orders/...`).
+- **Abonos y pagos parciales:** Registro de anticipos vinculados a la sesión de caja abierta, calculando automáticamente el saldo pendiente.
+- **Bitácora de estados (`work_order_logs`):** Trazabilidad cronológica de cambios de estado, notas y usuario responsable.
+- **Reingreso por garantía:** Generación de orden de garantía vinculada a la orden original (`parent_order_id`).
+- **Notificaciones WhatsApp y código de seguimiento:** Código único (`MF-XXXX`) para compartir con el cliente el enlace directo al portal público.
 
-### 3. 🔧 Gestión de Órdenes de Trabajo (`/orders`)
-
-- **Notificaciones por WhatsApp al Cliente**:
-  - 📲 **Botón de WhatsApp en Cada Orden**: Notifica con 1 clic al cliente sobre el estado de su vehículo sin necesidad de agregarlo a contactos.
-  - 💬 **Mensajes Dinámicos e Inteligentes**:
-    - **Lista para Entrega**: Avisa que la moto está lista, informa el total exacto a pagar e invita a recogerla.
-    - **En Reparación / Diagnóstico**: Notifica el avance técnico y presupuesto estimado.
-    - **Recepción**: Confirma el ingreso del vehículo y el número de orden de trabajo asignado.
-  - Alerta interactiva al cambiar el estado a "Lista para Entrega" sugiriendo enviar el WhatsApp de inmediato.
-- **Control de Flujo de Taller**:
-  - Estados: `Recibida` ➔ `En Diagnóstico` ➔ `En Reparación` ➔ `Lista para Entrega` ➔ `Entregada`.
-  - **Cambio de Estado Rápido**: Selector en línea directo en cada fila de la tabla sin necesidad de abrir modales.
-  - Filtros por estado y buscador en tiempo real por número de orden, placa de la moto o nombre del cliente.
-- **Recepción Completa de Vehículo (Modal Nueva Orden)**:
-  - Registro de cliente (Cédula, Nombre, Teléfono) y vinculación de motocicleta (Placa, Marca, Modelo, Kilometraje, Nivel de Combustible).
-  - **Checklist Físico de Recepción**: Inspección de casco, espejos, rayones, luces y nivel de aceite.
-  - Asignación de mecánico responsable con acceso directo para crear técnicos al instante.
-  - **Buscador Predictivo con Autocomplete**: Búsqueda instantánea de repuestos y servicios del inventario con visualización de precio, categoría y disponibilidad en stock (con alertas visuales en verde, amarillo y rojo).
-  - Guardado atómico consistente (`saveFullOrder`) para garantizar integridad total de clientes, vehículos y órdenes en Firebase.
-
----
+### 3. 🌐 Portal Público de Seguimiento para Clientes (`/seguimiento`)
+- Ruta pública sin inicio de sesión (`/seguimiento?plate=...&code=...`) accesible también desde la pantalla de login.
+- Muestra estado actual, presupuesto, abonado, saldo pendiente, detalle de repuestos/servicios, fotografías del taller, historial de progreso y datos/logo del taller.
 
 ### 4. 💳 Punto de Venta & Cobro POS (`/pos`)
+- **Cobro de órdenes de taller:** Descuenta automáticamente los abonos previos y cobra únicamente el saldo pendiente, descargando el stock de repuestos y registrando el movimiento en el Kardex.
+- **Venta directa de mostrador:** Carrito rápido con búsqueda predictiva y **soporte para lector de código de barras** (`Enter` agrega el repuesto directamente al carrito).
+- **Anulación segura:** Permite anular ventas directas u órdenes cobradas devolviendo automáticamente los repuestos al inventario y registrando la devolución en Kardex.
+- **Impresión de tickets térmicos:** Comprobantes formateados con el **logotipo configurable del taller**.
 
-- **Módulo 1: Cobro de Órdenes de Trabajo**:
-  - Selección de órdenes activas o listas para liquidación.
-  - Desglose transparente de mano de obra y repuestos utilizados.
-  - Múltiples medios de pago: Efectivo (con cálculo automático de cambio / devuelta), Transferencia (Nequi / Bancolombia) y Tarjeta de Crédito/Débito.
-  - Descargo automático de repuestos del inventario al finalizar y cobrar la orden.
-  - Generación e impresión de ticket térmico formateado para impresoras de 58mm y 80mm.
-- **Módulo 2: Venta Directa de Mostrador**:
-  - Carrito de compras rápido para clientes que solo adquieren repuestos o insumos.
-  - Buscador predictivo de repuestos optimizado para catálogos masivos.
-  - Control de existencias (bloqueo automático si el ítem no tiene stock disponible).
-  - Emisión instantánea de comprobante de venta térmica.
+### 5. 🏦 Caja, Arqueo de Turnos y Gastos Operativos (`/cash-register`)
+- **Apertura y cierre de caja:** Base inicial en efectivo, conteo físico al cierre y cálculo automático de diferencia (sobrante / faltante).
+- **Desglose por método de pago:** Efectivo, Nequi / Transferencia y Tarjeta.
+- **Gastos operativos / Egresos:** Registro de salidas de dinero por categoría (Insumos, Servicios Públicos, Arriendo, Herramientas, Nómina, etc.) descontadas automáticamente del efectivo esperado en caja.
+- **Historial de turnos y arqueos.**
 
----
+### 6. 📦 Inventario, Kardex, Proveedores & Compras (`/inventory`)
+- **Catálogo de repuestos y tarifario de mano de obra:** Códigos de referencia, categorías, stock mínimo, precio costo (visible solo para `admin`) y precio de venta.
+- **Ajustes rápidos de stock:** Entradas o salidas manuales con motivo registrado.
+- **Kardex de movimientos (`inventory_movements`):** Trazabilidad completa de compras, salidas por orden, ventas POS, devoluciones por anulación y ajustes manuales.
+- **Proveedores & Compras:** Registro de proveedores y facturas de compra que incrementan stock, actualizan `cost_price` y escriben en el Kardex dentro de una transacción MySQL.
 
-### 5. 📦 Historial de Transacciones (`/history`)
+### 7. 🛵 Clientes, Motos y Recordatorios de Mantenimiento (`/clients`)
+- Creación y edición directa de clientes y vinculación de múltiples motocicletas por cliente.
+- **Hoja de vida por placa:** Historial completo de órdenes, fallas, mecánicos y kilometrajes.
+- **Próximos mantenimientos:** Alertas automáticas calculadas al entregar órdenes (`nextServiceKm` / `nextServiceDate`) con botón directo de recordatorio por WhatsApp.
 
-- **Pestaña de Órdenes Entregadas & Cobradas**: Consulta histórica con detalle de cliente, placa, fecha, total, botón de contacto post-venta vía WhatsApp y reimpresión de comprobante.
-- **Pestaña de Ventas Directas**: Registro de comprobantes de mostrador con opción de **Anulación de Venta** (reintegra automáticamente el stock de los repuestos y ajusta las finanzas del taller).
+### 8. 👨‍🔧 Mecánicos y Comisiones (`/mechanics`)
+- Gestión de técnicos con especialidad y **porcentaje de comisión configurable sobre mano de obra** (`commissionRate`).
 
----
+### 9. 📈 Reportes, Utilidad Neta Real y Comisiones (`/reports`) *(Solo Admin)*
+- Filtros rápidos (Hoy, Ayer, 7/15/30 días, Este mes, Mes anterior) y rango personalizado.
+- **Rentabilidad real:** Ingresos brutos, **costo de repuestos vendidos** (snapshot histórico), **utilidad bruta**, **gastos operativos**, **comisiones de mecánicos** y **utilidad neta real**.
+- **Tabla de liquidación de comisiones por mecánico.**
+- Rankings Top 5 de repuestos y servicios, exportación a **Excel (CSV)** e impresión/PDF.
 
-### 6. 👨‍🔧 Gestión de Personal Técnico (`/mechanics`)
-
-- Registro de mecánicos con datos de contacto, especialidad técnica (Motor, Electricidad, Inyección Electrónica, Frenos, Suspensión, etc.) y estado activo/inactivo.
-- Control de órdenes y servicios asignados a cada técnico.
-
----
-
-### 7. 📦 Inventario & Tarifario de Servicios (`/inventory`)
-
-- **Catálogo de Repuestos**: Código de referencia, descripción, categoría, cantidad en stock, umbral de stock mínimo de alerta, precio de costo y precio de venta al público.
-- **Tarifario de Mano de Obra**: Catálogo estandarizado de servicios mecánicos y mano de obra con precios predefinidos.
-- Búsqueda, ordenamiento y filtros por categoría o estado de inventario.
-
----
-
-### 8. 🛵 Directorio de Clientes & Hojas de Vida (`/clients`)
-
-- Base de datos unificada de propietarios con sus vehículos asociados.
-- **Hoja de Vida por Placa**: Historial cronológico de todas las intervenciones, reparaciones, repuestos instalados y kilometrajes registrados de cada motocicleta que ha ingresado al taller.
-
----
-
-### 9. ⚙️ Configuración, Respaldos & Exportaciones (`/settings`)
-
-- Configuración de datos del negocio (Razón Social / Nombre del Taller, NIT / RUT, Teléfono, Dirección, Moneda y Mensaje de pie de ticket).
-- **Centro de Exportación a Excel (CSV)**: Panel centralizado para descargar informes y bases de datos con codificación UTF-8 compatible con Microsoft Excel:
-  - 📦 **Inventario de Repuestos**: Stock actual, mínimo, costo, venta y valoración de almacén.
-  - 🛠️ **Tarifario de Servicios**: Mano de obra estándar y precios.
-  - 🔧 **Todas las Órdenes de Trabajo**: Registro de órdenes activas y finalizadas con clientes, placas y presupuestos.
-  - 🛒 **Ventas de Mostrador**: Historial de comprobantes de venta directa.
-  - 👥 **Directorio de Clientes**: Base de datos de clientes, teléfonos, emails y motos vinculadas.
-- **Copias de Seguridad (Backup & Restore)**:
-  - Exportación completa de la base de datos a formato JSON.
-  - Restauración e importación de copias de seguridad desde archivo JSON.
-  - Opción de carga de datos demo para pruebas.
+### 10. 🔐 Roles, Usuarios y Branding del Taller (`/settings`) *(Solo Admin)*
+- **Roles de acceso:**
+  - `admin`: Control total (costos, utilidades, reportes, usuarios, eliminación, configuración y backups).
+  - `recepcion`: Órdenes, POS, caja, gastos, inventario (sin ver costos ni eliminar), clientes, historial y mecánicos.
+  - `mecanico`: Órdenes asignadas, fotos, seguimiento técnico, disponibilidad de inventario (sin costos) y clientes.
+- **Gestión de usuarios:** Creación, activación/desactivación y vinculación a perfil de mecánico. El registro público se bloquea automáticamente una vez existe el primer usuario administrador.
+- **Logotipo del taller configurable:** Subida y vista previa en PNG/JPG/WEBP con aplicación automática en login, sidebar, topbar, tickets impresos y portal `/seguimiento`.
+- **Respaldos JSON, restauración y exportaciones CSV** (inventario, tarifario, órdenes, ventas y clientes).
 
 ---
 
 ## 🛠️ Stack Tecnológico
 
-| Capa                         | Tecnología                                 | Descripción                                                                                 |
-| :--------------------------- | :----------------------------------------- | :------------------------------------------------------------------------------------------ |
-| **Frontend Core**            | React 19.2 + Vite 7.2                      | SPA modular de última generación con alto rendimiento y Fast Refresh.                       |
-| **Estilos & UI**             | Tailwind CSS v4                            | Arquitectura de estilos con variables nativas, tema oscuro industrial y acentos neón ámbar. |
-| **Enrutamiento**             | React Router DOM v7                        | Enrutador client-side protegido con layouts anidados.                                       |
-| **Base de Datos**            | Firebase Realtime Database v13             | Sincronización en la nube bidireccional en tiempo real bajo la raíz `taller_data`.          |
-| **Autenticación**            | Firebase Authentication v13                | Inicio de sesión seguro con control de sesión activo.                                       |
-| **Persistencia**             | LocalStorage Fallback                      | Respaldo y disponibilidad sin conexión o ante cortes de red.                                |
-| **Gráficos**                 | Chart.js                                   | Visualizaciones analíticas y estadísticas reactivas.                                        |
-| **Iconografía & Tipografía** | FontAwesome 6 + Outfit / Plus Jakarta Sans | Iconos vectoriales e interfaz legible de alta fidelidad.                                    |
+| Capa | Tecnología |
+| :--- | :--- |
+| **Frontend** | React 19.3, Vite 8.4, Tailwind CSS v4, React Router DOM 7, Chart.js 4 |
+| **Backend** | Node.js, Express 5.2, JWT (`jsonwebtoken`), `bcryptjs`, CORS |
+| **Base de Datos** | MySQL / MariaDB (XAMPP en local · Railway MySQL en producción) |
+| **Migraciones & SQL** | Knex 3.3 + `mysql2` 3.26 (13 migraciones incrementales + seeds) |
+| **Despliegue** | Vercel (Frontend) + Railway (Backend + MySQL + Volume `/app/uploads`) |
 
 ---
 
 ## 📂 Estructura del Proyecto
 
 ```text
-src/
-├── components/
-│   ├── auth/            # Rutas protegidas y pantallas de autenticación
-│   ├── clients/         # Módulo de clientes y modal de hoja de vida vehicular
-│   ├── common/          # Componentes reutilizables (PlateBadge, StatusBadge, etc.)
-│   ├── dashboard/       # Dashboard principal, KPI cards, gráficas y activity feed
-│   ├── history/         # Historial de motos entregadas y ventas de mostrador
-│   ├── inventory/       # Gestión de repuestos, stock y tarifario de servicios
-│   ├── layout/          # Topbar interactivo, Sidebar responsive y contenedor principal
-│   ├── mechanics/       # Gestión de mecánicos y personal técnico
-│   ├── modals/          # Modal de nueva orden (con autocomplete) y detalle de orden
-│   ├── pos/             # Punto de venta (cobro de órdenes y venta directa)
-│   ├── print/           # Plantillas e impresión de tickets térmicos (58mm / 80mm)
-│   ├── reports/         # Módulo de reportes, métricas y filtros por período
-│   └── settings/        # Configuración del taller, copias de seguridad y backups
-├── context/
-│   ├── AuthContext.jsx  # Sesión de usuario con Firebase Auth
-│   ├── DataContext.jsx  # Estado global, Firebase Realtime DB, saveFullOrder y métricas
-│   ├── ModalContext.jsx # Controlador global de ventanas modales
-│   └── ToastContext.jsx # Notificaciones toast flotantes
-├── firebase/
-│   └── config.js        # Inicialización de Firebase SDK
-├── pages/
-│   └── LoginPage.jsx    # Pantalla de acceso al sistema
-├── utils/
-│   └── formatters.js    # Utilidades de moneda, fechas y formateo
-├── App.jsx              # Definición de rutas del sistema
-└── main.jsx             # Punto de entrada de la aplicación
+MOTOFIX FULL STACK/
+├── Moto Fix - Backend/              # API REST Node.js + Express + Knex + MySQL
+│   ├── scripts/ensureDb.js          # Crea motofix_db si no existe
+│   ├── src/
+│   │   ├── config/db.js             # Instancia Knex
+│   │   ├── db/migrations/           # 13 migraciones versionadas MySQL
+│   │   ├── db/seeds/                # Seed inicial (admin + datos demo)
+│   │   ├── middleware/auth.js       # Verificación JWT y requireRoles()
+│   │   ├── routes/                  # auth, users, data, settings, mechanics, inventory,
+│   │   │                            # services, clients, suppliers, purchases,
+│   │   │                            # cashRegister, reports, workOrders, sales, public
+│   │   ├── services/                # bootstrapService, kardexService, cashService
+│   │   └── utils/mappers.js         # Mapeo snake_case <-> camelCase
+│   ├── tests/api.test.js            # Suite de pruebas automatizadas (node --test)
+│   └── knexfile.js                  # Config development / production (MYSQL_URL / DB_*)
+│
+└── MotoFix - Front end/             # SPA React + Vite + Tailwind v4
+    ├── src/
+    │   ├── api/client.js            # Cliente fetch + JWT + resolveAssetUrl()
+    │   ├── components/
+    │   │   ├── auth/                # AuthOverlay + ProtectedRoute por roles
+    │   │   ├── cash/                # CashRegisterView (caja y gastos)
+    │   │   ├── clients/             # Directorio, motos, recordatorios y hoja de vida
+    │   │   ├── dashboard/           # KPIs, gráficas y actividad reciente
+    │   │   ├── history/             # Historial de entregadas y ventas directas
+    │   │   ├── inventory/           # Repuestos, tarifario, Kardex, compras y proveedores
+    │   │   ├── layout/              # AppLayout, Sidebar y Topbar
+    │   │   ├── mechanics/           # Mecánicos y % comisión
+    │   │   ├── modals/              # NewOrderModal y OrderDetailModal
+    │   │   ├── orders/              # Órdenes activas
+    │   │   ├── pos/                 # POS órdenes (con abonos) y venta directa (código barras)
+    │   │   ├── print/               # Tickets térmicos con logotipo
+    │   │   ├── reports/             # Reportes, utilidad neta y comisiones
+    │   │   └── settings/            # Configuración, logo, backups, CSV y UsersManagementPanel
+    │   ├── context/                 # AuthContext, DataContext, ModalContext, ToastContext
+    │   ├── pages/                   # LoginPage y PublicTrackingPage (/seguimiento)
+    │   └── utils/                   # exporter.js, formatters.js, whatsapp.js, initialData.js
+    └── vercel.json                  # Rewrites SPA para React Router en Vercel
 ```
 
 ---
 
-## 🚀 Instalación y Puesta en Marcha
+## 🚀 Instalación y Ejecución Local (XAMPP + Node.js)
 
 ### Prerrequisitos
+- **Node.js** v18+
+- **XAMPP** (con el servicio **MySQL** encendido; puerto configurado en `.env`, ej. `3307` o `3306`)
 
-- **Node.js** (v18.0 o superior recomendado)
-- **npm** o **pnpm** / **yarn**
+### 1. Configurar y levantar el Backend
+```powershell
+cd "e:\Development\MOTOFIX FULL STACK\Moto Fix - Backend"
+npm install
+copy .env.example .env
+# Ajusta DB_PORT (3307 o 3306 según tu XAMPP) y JWT_SECRET en .env
+npm run db:setup
+npm run dev
+```
+- `npm run db:setup` crea la base de datos `motofix_db`, ejecuta las 13 migraciones y carga el seed inicial (`admin@motofix.com` / `admin123`).
+- El backend quedará escuchando en `http://localhost:3000`.
+- Para correr las pruebas automatizadas del backend:
+  ```powershell
+  npm test
+  ```
 
-### Pasos
-
-1. **Clonar o ingresar al directorio del proyecto**:
-
-   ```bash
-   cd "e:\Development\MotoFix System"
-   ```
-
-2. **Instalar dependencias**:
-
-   ```bash
-   npm install
-   ```
-
-3. **Iniciar el servidor de desarrollo**:
-
-   ```bash
-   npm run dev
-   ```
-
-   Abre tu navegador en `http://localhost:5173`.
-
-4. **Compilar para producción**:
-
-   ```bash
-   npm run build
-   ```
-
-   Genera la carpeta `dist/` optimizada para despliegue en cualquier hosting estático (Vercel, Netlify, Firebase Hosting, GitHub Pages).
-
-5. **Previsualizar la compilación de producción**:
-   ```bash
-   npm run preview
-   ```
+### 2. Configurar y levantar el Frontend
+```powershell
+cd "e:\Development\MOTOFIX FULL STACK\MotoFix - Front end"
+npm install
+copy .env.example .env
+# En desarrollo con proxy de Vite usa VITE_API_URL=/api
+npm run dev
+```
+Abre `http://localhost:5173`.
 
 ---
 
-## 🔒 Configuración de Firebase
+## ☁️ Despliegue en Producción (Railway + Vercel)
 
-La aplicación incluye la integración configurada en `src/firebase/config.js`:
-
-- **Auth**: Registro e inicio de sesión seguro por correo y contraseña.
-- **Realtime Database**: Sincronización en vivo reactiva en `taller_data`.
-- **Modo Offline**: Si la conexión no responde o no hay sesión iniciada, el sistema utiliza el almacenamiento local de respaldo para que la operación del taller nunca se detenga.
-
----
-
-## 📱 Experiencia Responsive
-
-- **Diseño Mobile-First**: Cajón lateral (_Drawer_) deslizante con desenfoque de fondo y botón de acceso rápido para crear órdenes en pantalla táctil.
-- **Topbar Unificado**: Títulos adaptativos, botón fijo `+ Nueva Orden` que nunca se rompe de línea y acceso rápido a perfil/cierre de sesión.
-- **Tablas con Desplazamiento Horizontal Suave**: Visualización completa de columnas tanto en teléfonos como en monitores ultra-anchos.
+1. **Backend + MySQL en Railway:**
+   - Crea un proyecto en Railway con servicio **MySQL** + servicio conectado a tu repo de Backend.
+   - Variables: `NODE_ENV=production`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `MYSQL_URL=${{MySQL.MYSQL_URL}}`, `CORS_ORIGIN=https://tu-app.vercel.app`.
+   - Start Command: `npm run start:prod` (aplica migraciones automáticamente antes de arrancar).
+   - Agrega un **Volume** en `/app/uploads` para conservar logotipo y fotos.
+2. **Frontend en Vercel:**
+   - Conecta tu repo de Frontend (Framework: `Vite`, Build: `npm run build`, Output: `dist`).
+   - Variable de entorno: `VITE_API_URL=https://tu-backend.up.railway.app/api`.
+   - Si la BD está recién migrada sin seed, usa la pestaña **"Crear Cuenta Admin"** en el login para crear el primer usuario administrador.
 
 ---
 
 ## 📄 Licencia
-
-Desarrollado para la gestión profesional de talleres mecánicos y distribución de repuestos de motocicletas. Todos los derechos reservados a la agencia de Desarrollo de Software ArkTech Labs.
+Desarrollado por **ArkTech** para la gestión integral de talleres de motocicletas y almacenes de repuestos.
