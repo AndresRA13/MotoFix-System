@@ -60,7 +60,10 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
 
   const totalAmount = useMemo(() => {
     if (posMode === 'order') {
-      return selectedOrder ? selectedOrder.totalAmount || 0 : 0;
+      if (!selectedOrder) return 0;
+      const total = Number(selectedOrder.totalAmount) || 0;
+      const paid = Number(selectedOrder.paidAmount) || 0;
+      return Math.max(0, total - paid);
     } else {
       return cartItems.reduce((sum, item) => sum + item.qty * item.price, 0);
     }
@@ -115,27 +118,26 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
     setCartItems((prev) => prev.filter((_, i) => i !== index));
   };
 
-  const handleProcessPayment = () => {
+  const handleProcessPayment = async () => {
     if (posMode === 'order') {
       if (!selectedOrder) return;
 
       const deliveryDate = new Date().toISOString();
-      const updated = {
-        ...selectedOrder,
-        paymentMethod,
-        deliveryDate,
-        status: 'entregada',
-        isPaid: true
-      };
+      try {
+        const updated = await updateOrderStatus(selectedOrder.id, 'entregada', {
+          paymentMethod,
+          deliveryDate
+        });
+        showToast(
+          `¡Cobro exitoso de la Orden #${selectedOrder.orderNumber}! Ha pasado al Historial de Entregadas.`
+        );
 
-      updateOrderStatus(selectedOrder.id, 'entregada', { paymentMethod, deliveryDate });
-      showToast(
-        `¡Cobro exitoso de la Orden #${selectedOrder.orderNumber}! Ha pasado al Historial de Entregadas.`
-      );
-
-      handlePrintOrder(updated);
-      setSelectedOrderId('');
-      setCashReceived('');
+        handlePrintOrder(updated);
+        setSelectedOrderId('');
+        setCashReceived('');
+      } catch (err) {
+        showToast(err.message || 'Error al procesar el cobro de la orden', 'danger');
+      }
     } else {
       if (cartItems.length === 0) return;
 
@@ -146,15 +148,19 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
         totalAmount
       };
 
-      const savedSale = saveDirectSale(saleData);
-      showToast(`¡Venta Directa #${savedSale.saleNumber} realizada con éxito!`);
+      try {
+        const savedSale = await saveDirectSale(saleData);
+        showToast(`¡Venta Directa #${savedSale.saleNumber} realizada con éxito!`);
 
-      handlePrintDirectSale(savedSale);
-      setCartItems([]);
-      setDirectClientName('');
-      setSelectedPartId('');
-      setPartSearch('');
-      setCashReceived('');
+        handlePrintDirectSale(savedSale);
+        setCartItems([]);
+        setDirectClientName('');
+        setSelectedPartId('');
+        setPartSearch('');
+        setCashReceived('');
+      } catch (err) {
+        showToast(err.message || 'Error al registrar la venta directa', 'danger');
+      }
     }
   };
 
@@ -240,6 +246,16 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                         <p className="text-gray-400 text-xs mt-0.5">
                           Cliente: {c.name || 'N/A'} ({c.phone || 'N/A'})
                         </p>
+                        {(Number(selectedOrder.paidAmount) || 0) > 0 && (
+                          <div className="mt-2 flex items-center gap-3 text-xs bg-emerald-500/10 border border-emerald-500/25 rounded-lg px-3 py-1.5">
+                            <span className="text-gray-300">
+                              Total: <strong>{formatMoney(selectedOrder.totalAmount, currency)}</strong>
+                            </span>
+                            <span className="text-emerald-400">
+                              Abonado: <strong>{formatMoney(selectedOrder.paidAmount, currency)}</strong>
+                            </span>
+                          </div>
+                        )}
 
                         <div className="mt-3 overflow-x-auto">
                           <table className="w-full text-left text-xs">
@@ -299,9 +315,31 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                   <input
                     type="text"
                     className="w-full bg-white/[0.04] border border-dark-border rounded-xl pl-4 pr-9 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 placeholder:text-gray-600 transition-all"
-                    placeholder="Escribe nombre o código del repuesto..."
+                    placeholder="Escribe o escanea código de barras del repuesto..."
                     value={partSearch}
                     onChange={(e) => { setPartSearch(e.target.value); setSelectedPartId(''); }}
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && partSearch.trim()) {
+                        const exact = inventory.find(
+                          (p) => p.code && p.code.toLowerCase() === partSearch.trim().toLowerCase()
+                        );
+                        if (exact && exact.stock > 0) {
+                          e.preventDefault();
+                          setCartItems((prev) => {
+                            const idx = prev.findIndex((i) => i.id === exact.id);
+                            if (idx !== -1) {
+                              const next = [...prev];
+                              next[idx] = { ...next[idx], qty: next[idx].qty + 1 };
+                              return next;
+                            }
+                            return [...prev, { id: exact.id, name: exact.name, code: exact.code, qty: 1, price: exact.sellPrice }];
+                          });
+                          setPartSearch('');
+                          setSelectedPartId('');
+                          showToast(`✅ ${exact.name} añadido por código`);
+                        }
+                      }
+                    }}
                     autoComplete="off"
                   />
                   {partSearch ? (

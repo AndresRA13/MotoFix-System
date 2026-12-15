@@ -30,22 +30,26 @@ export default function ServiceModal({ isOpen, onClose, editingServiceId }) {
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim()) {
       showToast('Ingresa el nombre del servicio', 'danger');
       return;
     }
 
-    saveService({
-      id: editingServiceId || undefined,
-      name: name.trim(),
-      description: description.trim(),
-      price: parseFloat(price) || 0
-    });
+    try {
+      await saveService({
+        id: editingServiceId || undefined,
+        name: name.trim(),
+        description: description.trim(),
+        price: parseFloat(price) || 0
+      });
 
-    showToast('Tarifa de servicio guardada');
-    onClose();
+      showToast('Tarifa de servicio guardada');
+      onClose();
+    } catch (err) {
+      showToast(err.message || 'Error al guardar servicio', 'danger');
+    }
   };
 
   return (

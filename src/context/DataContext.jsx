@@ -1,201 +1,233 @@
-import React, { createContext, useContext, useState, useEffect, useRef, useCallback } from 'react';
-import { ref, set, onValue } from 'firebase/database';
-import { db } from '../firebase/config';
+import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import { apiRequest } from '../api/client';
 import { useAuth } from './AuthContext';
-import { INITIAL_DATA, DEFAULT_SETTINGS, DEFAULT_MECHANICS } from '../utils/initialData';
+import { DEFAULT_SETTINGS, DEFAULT_MECHANICS } from '../utils/initialData';
 
-const STORAGE_KEY = 'motofix_pro_db_v1';
+const EMPTY_STORE = {
+  settings: DEFAULT_SETTINGS,
+  mechanics: [],
+  inventory: [],
+  services: [],
+  clients: [],
+  vehicles: [],
+  workOrders: [],
+  sales: [],
+  suppliers: [],
+  purchases: [],
+  inventoryMovements: [],
+  expenses: [],
+  currentCashSession: null
+};
+
 const DataContext = createContext(null);
+
+function normalizePayload(val) {
+  const cleanArray = (arr) => (Array.isArray(arr) ? arr.filter(Boolean) : []);
+  return {
+    settings: val?.settings || DEFAULT_SETTINGS,
+    mechanics: cleanArray(val?.mechanics),
+    inventory: cleanArray(val?.inventory),
+    services: cleanArray(val?.services),
+    clients: cleanArray(val?.clients),
+    vehicles: cleanArray(val?.vehicles),
+    workOrders: cleanArray(val?.workOrders),
+    sales: cleanArray(val?.sales),
+    suppliers: cleanArray(val?.suppliers),
+    purchases: cleanArray(val?.purchases),
+    inventoryMovements: cleanArray(val?.inventoryMovements),
+    expenses: cleanArray(val?.expenses),
+    currentCashSession: val?.currentCashSession || null
+  };
+}
 
 export function DataProvider({ children }) {
   const { user } = useAuth();
-  const [data, setData] = useState(() => {
-    try {
-      const stored = localStorage.getItem(STORAGE_KEY);
-      if (stored) {
-        const parsed = JSON.parse(stored);
-        const cleanArray = (arr) => (Array.isArray(arr) ? arr.filter(Boolean) : []);
-        if (!parsed.mechanics || parsed.mechanics.length === 0) parsed.mechanics = DEFAULT_MECHANICS;
-        if (!parsed.sales) parsed.sales = [];
-        parsed.workOrders = cleanArray(parsed.workOrders);
-        parsed.inventory = cleanArray(parsed.inventory);
-        parsed.services = cleanArray(parsed.services);
-        parsed.clients = cleanArray(parsed.clients);
-        parsed.vehicles = cleanArray(parsed.vehicles);
-        parsed.sales = cleanArray(parsed.sales);
-        return parsed;
-      }
-    } catch (e) {
-      console.error('Error reading localStorage initial data:', e);
+  const [data, setData] = useState(EMPTY_STORE);
+  const [loadingData, setLoadingData] = useState(false);
+
+  const refreshAll = useCallback(async () => {
+    if (!user) {
+      setData(EMPTY_STORE);
+      return null;
     }
-    return INITIAL_DATA;
-  });
-
-  const isSyncingFromRemoteRef = useRef(false);
-
-  // Sync to localStorage and Firebase Realtime Database
-  const commitStore = useCallback(
-    (nextData) => {
-      setData(nextData);
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
-      } catch (e) {
-        console.error('Error saving to localStorage:', e);
-      }
-
-      if (db && user && !isSyncingFromRemoteRef.current) {
-        try {
-          set(ref(db, 'taller_data'), nextData).catch((err) => {
-            console.warn('Error saving to Firebase Realtime Database:', err);
-          });
-        } catch (err) {
-          console.warn('Firebase set error:', err);
-        }
-      }
-    },
-    [user]
-  );
-
-  // Firebase Realtime DB subscription when user is authenticated
-  useEffect(() => {
-    if (!db || !user) return;
-
-    const dataRef = ref(db, 'taller_data');
-    const unsubscribe = onValue(
-      dataRef,
-      (snapshot) => {
-        const val = snapshot.val();
-        if (val) {
-          isSyncingFromRemoteRef.current = true;
-          setData((prev) => {
-            const cleanArray = (arr) => (Array.isArray(arr) ? arr.filter(Boolean) : []);
-            const merged = {
-              settings: val.settings || prev.settings || DEFAULT_SETTINGS,
-              mechanics: cleanArray(val.mechanics).length > 0 ? cleanArray(val.mechanics) : (prev.mechanics || DEFAULT_MECHANICS),
-              inventory: cleanArray(val.inventory || prev.inventory),
-              services: cleanArray(val.services || prev.services),
-              clients: cleanArray(val.clients || prev.clients),
-              vehicles: cleanArray(val.vehicles || prev.vehicles),
-              workOrders: cleanArray(val.workOrders || prev.workOrders),
-              sales: cleanArray(val.sales || prev.sales)
-            };
-            try {
-              localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
-            } catch (e) {}
-            return merged;
-          });
-          isSyncingFromRemoteRef.current = false;
-        } else {
-          // If remote is empty, initialize it with current data
-          set(dataRef, data).catch(() => {});
-        }
-      },
-      (error) => {
-        console.warn('Firebase RTDB listener error:', error);
-      }
-    );
-
-    return () => unsubscribe();
+    setLoadingData(true);
+    try {
+      const payload = await apiRequest('/data/bootstrap');
+      const normalized = normalizePayload(payload);
+      setData(normalized);
+      return normalized;
+    } catch (err) {
+      console.error('Error cargando datos desde el backend:', err);
+      return null;
+    } finally {
+      setLoadingData(false);
+    }
   }, [user]);
 
-  // Helpers & Actions
+  useEffect(() => {
+    let active = true;
+    if (!user) return undefined;
+
+    (async () => {
+      try {
+        const payload = await apiRequest('/data/bootstrap');
+        if (active) setData(normalizePayload(payload));
+      } catch (err) {
+        console.error('Error cargando datos desde el backend:', err);
+      }
+    })();
+
+    return () => {
+      active = false;
+    };
+  }, [user]);
+
+  // Settings
   const getSettings = useCallback(() => data.settings || DEFAULT_SETTINGS, [data.settings]);
 
   const saveSettings = useCallback(
-    (newSettings) => {
-      const updated = {
-        ...data,
-        settings: { ...getSettings(), ...newSettings }
-      };
-      commitStore(updated);
+    async (newSettings) => {
+      const mergedPayload = { ...getSettings(), ...newSettings };
+      const res = await apiRequest('/settings', {
+        method: 'PUT',
+        body: JSON.stringify(mergedPayload)
+      });
+      setData((prev) => ({
+        ...prev,
+        settings: res.settings || mergedPayload
+      }));
+      return res.settings;
     },
-    [data, getSettings, commitStore]
+    [getSettings]
   );
 
-  const getMechanics = useCallback(() => data.mechanics || DEFAULT_MECHANICS, [data.mechanics]);
+  const uploadWorkshopLogo = useCallback(async (imageBase64) => {
+    const res = await apiRequest('/settings/logo', {
+      method: 'POST',
+      body: JSON.stringify({ imageBase64 })
+    });
+    setData((prev) => ({
+      ...prev,
+      settings: res.settings || prev.settings
+    }));
+    return res.settings;
+  }, []);
 
-  const saveMechanic = useCallback(
-    (mechanic) => {
-      const mechanics = [...(data.mechanics || DEFAULT_MECHANICS)];
-      let savedMechanic = { ...mechanic };
-      if (!savedMechanic.id) {
-        savedMechanic.id = 'm_' + Date.now();
-        mechanics.push(savedMechanic);
-      } else {
-        const idx = mechanics.findIndex((m) => m.id === savedMechanic.id);
-        if (idx !== -1) mechanics[idx] = savedMechanic;
-        else mechanics.push(savedMechanic);
-      }
-      commitStore({ ...data, mechanics });
-      return savedMechanic;
-    },
-    [data, commitStore]
+  const removeWorkshopLogo = useCallback(async () => {
+    const res = await apiRequest('/settings/logo', { method: 'DELETE' });
+    setData((prev) => ({
+      ...prev,
+      settings: res.settings || { ...prev.settings, logoUrl: '' }
+    }));
+    return res.settings;
+  }, []);
+
+  // Mechanics
+  const getMechanics = useCallback(
+    () => (data.mechanics && data.mechanics.length > 0 ? data.mechanics : DEFAULT_MECHANICS),
+    [data.mechanics]
   );
 
-  const deleteMechanic = useCallback(
-    (id) => {
-      const mechanics = (data.mechanics || []).filter((m) => m.id !== id);
-      commitStore({ ...data, mechanics });
-    },
-    [data, commitStore]
-  );
+  const saveMechanic = useCallback(async (mechanic) => {
+    const isEdit = Boolean(mechanic.id);
+    const res = await apiRequest(isEdit ? `/mechanics/${mechanic.id}` : '/mechanics', {
+      method: isEdit ? 'PUT' : 'POST',
+      body: JSON.stringify(mechanic)
+    });
+    const saved = res.mechanic;
+    setData((prev) => {
+      const mechanics = [...(prev.mechanics || [])];
+      const idx = mechanics.findIndex((m) => m.id === saved.id);
+      if (idx !== -1) mechanics[idx] = saved;
+      else mechanics.push(saved);
+      return { ...prev, mechanics };
+    });
+    return saved;
+  }, []);
 
+  const deleteMechanic = useCallback(async (id) => {
+    await apiRequest(`/mechanics/${id}`, { method: 'DELETE' });
+    setData((prev) => ({
+      ...prev,
+      mechanics: (prev.mechanics || []).filter((m) => m.id !== id)
+    }));
+  }, []);
+
+  // Inventory & Kardex
   const getInventory = useCallback(() => data.inventory || [], [data.inventory]);
 
-  const savePart = useCallback(
-    (part) => {
-      const inventory = [...(data.inventory || [])];
-      let savedPart = { ...part };
-      if (!savedPart.id) {
-        savedPart.id = 'p_' + Date.now();
-        inventory.unshift(savedPart);
-      } else {
-        const idx = inventory.findIndex((p) => p.id === savedPart.id);
-        if (idx !== -1) inventory[idx] = savedPart;
-        else inventory.unshift(savedPart);
-      }
-      commitStore({ ...data, inventory });
-      return savedPart;
-    },
-    [data, commitStore]
-  );
+  const savePart = useCallback(async (part) => {
+    const isEdit = Boolean(part.id);
+    const res = await apiRequest(isEdit ? `/inventory/${part.id}` : '/inventory', {
+      method: isEdit ? 'PUT' : 'POST',
+      body: JSON.stringify(part)
+    });
+    const saved = res.part;
+    setData((prev) => {
+      const inventory = [...(prev.inventory || [])];
+      const idx = inventory.findIndex((p) => p.id === saved.id);
+      if (idx !== -1) inventory[idx] = saved;
+      else inventory.unshift(saved);
+      return { ...prev, inventory };
+    });
+    return saved;
+  }, []);
 
-  const deletePart = useCallback(
-    (id) => {
-      const inventory = (data.inventory || []).filter((p) => p.id !== id);
-      commitStore({ ...data, inventory });
-    },
-    [data, commitStore]
-  );
+  const adjustPartStock = useCallback(async (partId, qtyChange, note) => {
+    const res = await apiRequest(`/inventory/${partId}/adjust`, {
+      method: 'POST',
+      body: JSON.stringify({ qtyChange, note })
+    });
+    setData((prev) => {
+      const inventory = [...(prev.inventory || [])];
+      const idx = inventory.findIndex((p) => p.id === res.part.id);
+      if (idx !== -1) inventory[idx] = res.part;
+      return {
+        ...prev,
+        inventory,
+        inventoryMovements: res.inventoryMovements || prev.inventoryMovements
+      };
+    });
+    return res.part;
+  }, []);
 
+  const deletePart = useCallback(async (id) => {
+    await apiRequest(`/inventory/${id}`, { method: 'DELETE' });
+    setData((prev) => ({
+      ...prev,
+      inventory: (prev.inventory || []).filter((p) => p.id !== id)
+    }));
+  }, []);
+
+  // Services
   const getServices = useCallback(() => data.services || [], [data.services]);
 
-  const saveService = useCallback(
-    (service) => {
-      const services = [...(data.services || [])];
-      let savedService = { ...service };
-      if (!savedService.id) {
-        savedService.id = 's_' + Date.now();
-        services.unshift(savedService);
-      } else {
-        const idx = services.findIndex((s) => s.id === savedService.id);
-        if (idx !== -1) services[idx] = savedService;
-        else services.unshift(savedService);
-      }
-      commitStore({ ...data, services });
-      return savedService;
-    },
-    [data, commitStore]
-  );
+  const saveService = useCallback(async (service) => {
+    const isEdit = Boolean(service.id);
+    const res = await apiRequest(isEdit ? `/services/${service.id}` : '/services', {
+      method: isEdit ? 'PUT' : 'POST',
+      body: JSON.stringify(service)
+    });
+    const saved = res.service;
+    setData((prev) => {
+      const services = [...(prev.services || [])];
+      const idx = services.findIndex((s) => s.id === saved.id);
+      if (idx !== -1) services[idx] = saved;
+      else services.unshift(saved);
+      return { ...prev, services };
+    });
+    return saved;
+  }, []);
 
-  const deleteService = useCallback(
-    (id) => {
-      const services = (data.services || []).filter((s) => s.id !== id);
-      commitStore({ ...data, services });
-    },
-    [data, commitStore]
-  );
+  const deleteService = useCallback(async (id) => {
+    await apiRequest(`/services/${id}`, { method: 'DELETE' });
+    setData((prev) => ({
+      ...prev,
+      services: (prev.services || []).filter((s) => s.id !== id)
+    }));
+  }, []);
 
+  // Clients & Vehicles
   const getClients = useCallback(() => data.clients || [], [data.clients]);
   const getVehicles = useCallback(() => data.vehicles || [], [data.vehicles]);
 
@@ -209,380 +241,302 @@ export function DataProvider({ children }) {
     [data.vehicles]
   );
 
-  const saveClientAndVehicle = useCallback(
-    (clientData, vehicleData) => {
-      const clients = [...(data.clients || [])];
-      const vehicles = [...(data.vehicles || [])];
+  const saveClient = useCallback(async (client) => {
+    const isEdit = Boolean(client.id);
+    const res = await apiRequest(isEdit ? `/clients/${client.id}` : '/clients', {
+      method: isEdit ? 'PUT' : 'POST',
+      body: JSON.stringify(client)
+    });
+    const saved = res.client;
+    setData((prev) => {
+      const clients = [...(prev.clients || [])];
+      const idx = clients.findIndex((c) => c.id === saved.id);
+      if (idx !== -1) clients[idx] = saved;
+      else clients.push(saved);
+      return { ...prev, clients };
+    });
+    return saved;
+  }, []);
 
-      let client = clients.find(
-        (c) => (clientData.document && c.document === clientData.document) || (clientData.id && c.id === clientData.id)
-      );
-
-      if (!client) {
-        client = { id: 'c_' + Date.now(), ...clientData };
-        clients.push(client);
-      } else {
-        Object.assign(client, clientData);
+  const saveVehicle = useCallback(async (vehicle) => {
+    const isEdit = Boolean(vehicle.id);
+    const res = await apiRequest(
+      isEdit ? `/clients/vehicles/${vehicle.id}` : '/clients/vehicles',
+      {
+        method: isEdit ? 'PUT' : 'POST',
+        body: JSON.stringify(vehicle)
       }
+    );
+    const saved = res.vehicle;
+    setData((prev) => {
+      const vehicles = [...(prev.vehicles || [])];
+      const idx = vehicles.findIndex((v) => v.id === saved.id);
+      if (idx !== -1) vehicles[idx] = saved;
+      else vehicles.push(saved);
+      return { ...prev, vehicles };
+    });
+    return saved;
+  }, []);
 
-      let vehicle = vehicles.find(
-        (v) => vehicleData.plate && v.plate.toUpperCase() === vehicleData.plate.toUpperCase()
-      );
+  // Work Orders
+  const saveFullOrder = useCallback(async (clientData, vehicleData, orderData) => {
+    const res = await apiRequest('/work-orders/full', {
+      method: 'POST',
+      body: JSON.stringify({
+        client: clientData,
+        vehicle: vehicleData,
+        order: orderData
+      })
+    });
 
-      if (!vehicle) {
-        vehicle = {
-          id: 'v_' + Date.now(),
-          clientId: client.id,
-          ...vehicleData,
-          plate: vehicleData.plate.toUpperCase()
-        };
-        vehicles.push(vehicle);
-      } else {
-        Object.assign(vehicle, vehicleData);
-        vehicle.plate = vehicleData.plate.toUpperCase();
-        vehicle.clientId = client.id;
-      }
+    const { client, vehicle, workOrder } = res;
+    setData((prev) => {
+      const clients = [...(prev.clients || [])];
+      const cIdx = clients.findIndex((c) => c.id === client.id);
+      if (cIdx !== -1) clients[cIdx] = client;
+      else clients.push(client);
 
-      // NOTE: Does NOT call commitStore — returns updated arrays for atomic saves
-      return { client, vehicle, clients, vehicles };
-    },
-    [data]
-  );
+      const vehicles = [...(prev.vehicles || [])];
+      const vIdx = vehicles.findIndex((v) => v.id === vehicle.id);
+      if (vIdx !== -1) vehicles[vIdx] = vehicle;
+      else vehicles.push(vehicle);
 
-  /**
-   * Saves client + vehicle + work order in ONE atomic commitStore call,
-   * preventing the stale-closure bug where saveWorkOrder would overwrite
-   * the clients/vehicles written by saveClientAndVehicle.
-   */
-  const saveFullOrder = useCallback(
-    (clientData, vehicleData, orderData) => {
-      // --- Resolve client ---
-      const clients = [...(data.clients || [])];
-      let client = clients.find(
-        (c) =>
-          (clientData.document && c.document === clientData.document) ||
-          (clientData.id && c.id === clientData.id)
-      );
-      if (!client) {
-        client = { id: 'c_' + Date.now(), ...clientData };
-        clients.push(client);
-      } else {
-        Object.assign(client, clientData);
-      }
+      const workOrders = [...(prev.workOrders || [])];
+      const oIdx = workOrders.findIndex((o) => o.id === workOrder.id);
+      if (oIdx !== -1) workOrders[oIdx] = workOrder;
+      else workOrders.unshift(workOrder);
 
-      // --- Resolve vehicle ---
-      const vehicles = [...(data.vehicles || [])];
-      let vehicle = vehicles.find(
-        (v) => vehicleData.plate && v.plate.toUpperCase() === vehicleData.plate.toUpperCase()
-      );
-      if (!vehicle) {
-        vehicle = {
-          id: 'v_' + (Date.now() + 1),
-          clientId: client.id,
-          ...vehicleData,
-          plate: vehicleData.plate.toUpperCase()
-        };
-        vehicles.push(vehicle);
-      } else {
-        Object.assign(vehicle, vehicleData);
-        vehicle.plate = vehicleData.plate.toUpperCase();
-        vehicle.clientId = client.id;
-      }
+      return { ...prev, clients, vehicles, workOrders };
+    });
 
-      // --- Resolve work order ---
-      const workOrders = [...(data.workOrders || [])];
-      let saved = { ...orderData, clientId: client.id, vehicleId: vehicle.id };
-
-      if (!saved.id) {
-        const orders = data.workOrders || [];
-        const maxNum = orders.length === 0 ? 1000 : Math.max(...orders.map((o) => o.orderNumber || 1000));
-        saved.id = 'ot-' + Date.now();
-        saved.orderNumber = maxNum + 1;
-        saved.entryDate = saved.entryDate || new Date().toISOString();
-        saved.status = saved.status || 'recibida';
-        saved.isPaid = false;
-        workOrders.unshift(saved);
-      } else {
-        const idx = workOrders.findIndex((o) => o.id === saved.id);
-        if (idx !== -1) {
-          workOrders[idx] = { ...workOrders[idx], ...saved };
-          saved = workOrders[idx];
-        } else {
-          workOrders.unshift(saved);
-        }
-      }
-
-      // ONE atomic commit — all collections saved together
-      commitStore({ ...data, clients, vehicles, workOrders });
-      return saved;
-    },
-    [data, commitStore]
-  );
+    return workOrder;
+  }, []);
 
   const getWorkOrders = useCallback(
     () => (data.workOrders || []).filter(Boolean),
     [data.workOrders]
   );
 
-  const getNextOrderNumber = useCallback(() => {
-    const orders = data.workOrders || [];
-    if (orders.length === 0) return 1001;
-    const maxNum = Math.max(...orders.map((o) => o.orderNumber || 1000));
-    return maxNum + 1;
-  }, [data.workOrders]);
+  const updateOrderInState = (prev, workOrder, extras = {}) => {
+    const workOrders = [...(prev.workOrders || [])];
+    const idx = workOrders.findIndex((o) => o.id === workOrder.id);
+    if (idx !== -1) workOrders[idx] = workOrder;
+    else workOrders.unshift(workOrder);
+    return {
+      ...prev,
+      workOrders,
+      inventory: extras.inventory || prev.inventory,
+      inventoryMovements: extras.inventoryMovements || prev.inventoryMovements,
+      currentCashSession:
+        extras.currentCashSession !== undefined
+          ? extras.currentCashSession
+          : prev.currentCashSession
+    };
+  };
 
-  const saveWorkOrder = useCallback(
-    (orderData) => {
-      const workOrders = [...(data.workOrders || [])];
-      let saved = { ...orderData };
+  const updateOrderStatus = useCallback(async (orderId, newStatus, additionalData = {}) => {
+    const res = await apiRequest(`/work-orders/${orderId}/status`, {
+      method: 'PATCH',
+      body: JSON.stringify({
+        status: newStatus,
+        deliveryDate: additionalData.deliveryDate,
+        paymentMethod: additionalData.paymentMethod,
+        note: additionalData.note
+      })
+    });
+    setData((prev) => updateOrderInState(prev, res.workOrder, res));
+    return res.workOrder;
+  }, []);
 
-      if (!saved.id) {
-        saved.id = 'ot-' + Date.now();
-        saved.orderNumber = getNextOrderNumber();
-        saved.entryDate = saved.entryDate || new Date().toISOString();
-        saved.status = saved.status || 'recibida';
-        saved.isPaid = false;
-        workOrders.unshift(saved);
-      } else {
-        const idx = workOrders.findIndex((o) => o.id === saved.id);
-        if (idx !== -1) {
-          workOrders[idx] = { ...workOrders[idx], ...saved };
-          saved = workOrders[idx];
-        } else {
-          workOrders.unshift(saved);
-        }
-      }
+  const updateOrderApproval = useCallback(async (orderId, approvalStatus) => {
+    const res = await apiRequest(`/work-orders/${orderId}/approval`, {
+      method: 'PATCH',
+      body: JSON.stringify({ approvalStatus })
+    });
+    setData((prev) => updateOrderInState(prev, res.workOrder));
+    return res.workOrder;
+  }, []);
 
-      commitStore({ ...data, workOrders });
-      return saved;
-    },
-    [data, getNextOrderNumber, commitStore]
-  );
+  const addOrderPayment = useCallback(async (orderId, paymentData) => {
+    const res = await apiRequest(`/work-orders/${orderId}/payments`, {
+      method: 'POST',
+      body: JSON.stringify(paymentData)
+    });
+    setData((prev) => updateOrderInState(prev, res.workOrder, res));
+    return res.workOrder;
+  }, []);
 
-  const updateOrderStatus = useCallback(
-    (orderId, newStatus, additionalData = {}) => {
-      let updatedOrder = null;
-      setData((prevData) => {
-        const workOrders = [...(prevData.workOrders || [])];
-        const inventory = [...(prevData.inventory || [])];
-        const idx = workOrders.findIndex((o) => o.id === orderId);
+  const uploadOrderPhoto = useCallback(async (orderId, photoData) => {
+    const res = await apiRequest(`/work-orders/${orderId}/photos`, {
+      method: 'POST',
+      body: JSON.stringify(photoData)
+    });
+    setData((prev) => updateOrderInState(prev, res.workOrder));
+    return res.workOrder;
+  }, []);
 
-        if (idx !== -1) {
-          const currentOrder = workOrders[idx];
-          const isTransitioningToEntregada = newStatus === 'entregada' && currentOrder.status !== 'entregada' && !currentOrder.isPaid;
+  const deleteOrderPhoto = useCallback(async (orderId, photoId) => {
+    const res = await apiRequest(`/work-orders/${orderId}/photos/${photoId}`, {
+      method: 'DELETE'
+    });
+    setData((prev) => updateOrderInState(prev, res.workOrder));
+    return res.workOrder;
+  }, []);
 
-          const order = { ...currentOrder, status: newStatus };
-          if (newStatus === 'entregada') {
-            order.isPaid = true;
-            order.deliveryDate = additionalData.deliveryDate || order.deliveryDate || new Date().toISOString();
-            if (additionalData.paymentMethod) {
-              order.paymentMethod = additionalData.paymentMethod;
-            }
+  const createWarrantyOrder = useCallback(async (orderId, issueDescription) => {
+    const res = await apiRequest(`/work-orders/${orderId}/warranty`, {
+      method: 'POST',
+      body: JSON.stringify({ issueDescription })
+    });
+    setData((prev) => updateOrderInState(prev, res.workOrder));
+    return res.workOrder;
+  }, []);
 
-            // Deduct parts stock ONLY ONCE during transition to entregada
-            if (isTransitioningToEntregada && order.items) {
-              order.items.forEach((item) => {
-                if (item.type === 'part') {
-                  const partIdx = inventory.findIndex((p) => p.id === item.id);
-                  if (partIdx !== -1) {
-                    const deductQty = Number(item.qty) || 1;
-                    inventory[partIdx] = {
-                      ...inventory[partIdx],
-                      stock: Math.max(0, (Number(inventory[partIdx].stock) || 0) - deductQty)
-                    };
-                  }
-                }
-              });
-            }
-          }
-          workOrders[idx] = order;
-          updatedOrder = order;
+  const cancelWorkOrder = useCallback(async (orderId) => {
+    const res = await apiRequest(`/work-orders/${orderId}/cancel`, {
+      method: 'POST'
+    });
+    setData((prev) => updateOrderInState(prev, res.workOrder, res));
+    return res.workOrder;
+  }, []);
 
-          const nextData = { ...prevData, workOrders, inventory };
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
-          } catch (e) {
-            console.error('Error saving to localStorage:', e);
-          }
+  const deleteWorkOrder = useCallback(async (orderId) => {
+    await apiRequest(`/work-orders/${orderId}`, { method: 'DELETE' });
+    setData((prev) => ({
+      ...prev,
+      workOrders: (prev.workOrders || []).filter((o) => o && o.id !== orderId)
+    }));
+    return true;
+  }, []);
 
-          if (db && user && !isSyncingFromRemoteRef.current) {
-            try {
-              set(ref(db, 'taller_data'), nextData).catch((err) => {
-                console.warn('Firebase error on updateOrderStatus:', err);
-              });
-            } catch (err) {}
-          }
-
-          return nextData;
-        }
-        return prevData;
-      });
-      return updatedOrder;
-    },
-    [user]
-  );
-
-  const cancelWorkOrder = useCallback(
-    (orderId) => {
-      let cancelledOrder = null;
-      setData((prevData) => {
-        const workOrders = [...(prevData.workOrders || [])];
-        const inventory = [...(prevData.inventory || [])];
-        const idx = workOrders.findIndex((o) => o.id === orderId);
-
-        if (idx !== -1 && workOrders[idx].status !== 'cancelada') {
-          const currentOrder = workOrders[idx];
-          const wasDeliveredOrPaid = currentOrder.status === 'entregada' || currentOrder.isPaid;
-          const order = { ...currentOrder, status: 'cancelada', isPaid: false };
-
-          // If it was delivered/paid, return parts back to inventory exactly once
-          if (wasDeliveredOrPaid && order.items) {
-            order.items.forEach((item) => {
-              if (item.type === 'part') {
-                const partIdx = inventory.findIndex((p) => p.id === item.id);
-                if (partIdx !== -1) {
-                  const restoreQty = Number(item.qty) || 1;
-                  inventory[partIdx] = {
-                    ...inventory[partIdx],
-                    stock: (Number(inventory[partIdx].stock) || 0) + restoreQty
-                  };
-                }
-              }
-            });
-          }
-
-          workOrders[idx] = order;
-          cancelledOrder = order;
-
-          const nextData = { ...prevData, workOrders, inventory };
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
-          } catch (e) {
-            console.error('Error saving to localStorage:', e);
-          }
-
-          if (db && user && !isSyncingFromRemoteRef.current) {
-            try {
-              set(ref(db, 'taller_data'), nextData).catch((err) => {
-                console.warn('Firebase error on cancelWorkOrder:', err);
-              });
-            } catch (err) {}
-          }
-
-          return nextData;
-        }
-        return prevData;
-      });
-      return cancelledOrder;
-    },
-    [user]
-  );
-
-  const deleteWorkOrder = useCallback(
-    (orderId) => {
-      let deleted = false;
-      setData((prevData) => {
-        const workOrders = (prevData.workOrders || []).filter((o) => {
-          if (o && o.id === orderId) {
-            deleted = true;
-            return false;
-          }
-          return Boolean(o);
-        });
-
-        if (!deleted) return prevData;
-
-        const nextData = { ...prevData, workOrders };
-        try {
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(nextData));
-        } catch (e) {
-          console.error('Error saving to localStorage on deleteWorkOrder:', e);
-        }
-
-        if (db && user && !isSyncingFromRemoteRef.current) {
-          try {
-            set(ref(db, 'taller_data'), nextData).catch((err) => {
-              console.warn('Firebase error on deleteWorkOrder:', err);
-            });
-          } catch (err) {}
-        }
-
-        return nextData;
-      });
-      return deleted;
-    },
-    [user]
-  );
-
+  // Direct Sales
   const getDirectSales = useCallback(
     () => (data.sales || []).filter(Boolean),
     [data.sales]
   );
 
-  const saveDirectSale = useCallback(
-    (saleData) => {
-      const sales = [...(data.sales || [])];
-      const inventory = [...(data.inventory || [])];
+  const saveDirectSale = useCallback(async (saleData) => {
+    const res = await apiRequest('/sales', {
+      method: 'POST',
+      body: JSON.stringify(saleData)
+    });
+    setData((prev) => ({
+      ...prev,
+      sales: [res.sale, ...(prev.sales || [])],
+      inventory: res.inventory || prev.inventory,
+      inventoryMovements: res.inventoryMovements || prev.inventoryMovements,
+      currentCashSession:
+        res.currentCashSession !== undefined ? res.currentCashSession : prev.currentCashSession
+    }));
+    return res.sale;
+  }, []);
 
-      const saleId = 'sale-' + Date.now();
-      const saleNum = (sales.length || 0) + 5001;
-
-      const newSale = {
-        id: saleId,
-        saleNumber: saleNum,
-        date: new Date().toISOString(),
-        clientName: saleData.clientName || 'Cliente Mostrador',
-        paymentMethod: saleData.paymentMethod || 'Efectivo',
-        items: saleData.items || [],
-        totalAmount: saleData.totalAmount || 0,
-        isCancelled: false,
-        status: 'completada'
+  const cancelDirectSale = useCallback(async (saleId) => {
+    const res = await apiRequest(`/sales/${saleId}/cancel`, {
+      method: 'POST'
+    });
+    setData((prev) => {
+      const sales = [...(prev.sales || [])];
+      const idx = sales.findIndex((s) => s.id === res.sale.id);
+      if (idx !== -1) sales[idx] = res.sale;
+      return {
+        ...prev,
+        sales,
+        inventory: res.inventory || prev.inventory,
+        inventoryMovements: res.inventoryMovements || prev.inventoryMovements,
+        currentCashSession:
+          res.currentCashSession !== undefined ? res.currentCashSession : prev.currentCashSession
       };
+    });
+    return res.sale;
+  }, []);
 
-      // Deduct sold parts from inventory
-      if (newSale.items) {
-        newSale.items.forEach((item) => {
-          const part = inventory.find((p) => p.id === item.id);
-          if (part) {
-            part.stock = Math.max(0, part.stock - (item.qty || 1));
-          }
-        });
-      }
+  // Suppliers & Purchases
+  const saveSupplier = useCallback(async (supplier) => {
+    const isEdit = Boolean(supplier.id);
+    const res = await apiRequest(isEdit ? `/suppliers/${supplier.id}` : '/suppliers', {
+      method: isEdit ? 'PUT' : 'POST',
+      body: JSON.stringify(supplier)
+    });
+    const saved = res.supplier;
+    setData((prev) => {
+      const suppliers = [...(prev.suppliers || [])];
+      const idx = suppliers.findIndex((s) => s.id === saved.id);
+      if (idx !== -1) suppliers[idx] = saved;
+      else suppliers.push(saved);
+      return { ...prev, suppliers };
+    });
+    return saved;
+  }, []);
 
-      sales.unshift(newSale);
-      commitStore({ ...data, sales, inventory });
-      return newSale;
-    },
-    [data, commitStore]
-  );
+  const deleteSupplier = useCallback(async (id) => {
+    await apiRequest(`/suppliers/${id}`, { method: 'DELETE' });
+    setData((prev) => ({
+      ...prev,
+      suppliers: (prev.suppliers || []).filter((s) => s.id !== id)
+    }));
+  }, []);
 
-  const cancelDirectSale = useCallback(
-    (saleId) => {
-      const sales = [...(data.sales || [])];
-      const inventory = [...(data.inventory || [])];
-      const sale = sales.find((s) => s.id === saleId);
+  const createPurchase = useCallback(async (purchaseData) => {
+    const res = await apiRequest('/purchases', {
+      method: 'POST',
+      body: JSON.stringify(purchaseData)
+    });
+    setData((prev) => ({
+      ...prev,
+      purchases: [res.purchase, ...(prev.purchases || [])],
+      inventory: res.inventory || prev.inventory,
+      inventoryMovements: res.inventoryMovements || prev.inventoryMovements
+    }));
+    return res.purchase;
+  }, []);
 
-      if (sale && !sale.isCancelled) {
-        sale.isCancelled = true;
-        sale.status = 'anulada';
+  // Cash Register & Expenses
+  const openCashSession = useCallback(async (openingAmount, notes) => {
+    const res = await apiRequest('/cash-register/open', {
+      method: 'POST',
+      body: JSON.stringify({ openingAmount, notes })
+    });
+    setData((prev) => ({ ...prev, currentCashSession: res.session }));
+    return res.session;
+  }, []);
 
-        // Return parts stock to inventory
-        if (sale.items) {
-          sale.items.forEach((item) => {
-            const part = inventory.find((p) => p.id === item.id);
-            if (part) {
-              part.stock = (part.stock || 0) + (item.qty || 1);
-            }
-          });
-        }
+  const closeCashSession = useCallback(async (countedCash, notes) => {
+    const res = await apiRequest('/cash-register/close', {
+      method: 'POST',
+      body: JSON.stringify({ countedCash, notes })
+    });
+    setData((prev) => ({ ...prev, currentCashSession: null }));
+    return res.session;
+  }, []);
 
-        commitStore({ ...data, sales, inventory });
-      }
-      return sale;
-    },
-    [data, commitStore]
-  );
+  const addExpense = useCallback(async (expenseData) => {
+    const res = await apiRequest('/cash-register/expenses', {
+      method: 'POST',
+      body: JSON.stringify(expenseData)
+    });
+    setData((prev) => ({
+      ...prev,
+      expenses: [res.expense, ...(prev.expenses || [])],
+      currentCashSession: res.session !== undefined ? res.session : prev.currentCashSession
+    }));
+    return res.expense;
+  }, []);
 
+  const deleteExpense = useCallback(async (id) => {
+    const res = await apiRequest(`/cash-register/expenses/${id}`, { method: 'DELETE' });
+    setData((prev) => ({
+      ...prev,
+      expenses: (prev.expenses || []).filter((e) => e.id !== id),
+      currentCashSession: res.session !== undefined ? res.session : prev.currentCashSession
+    }));
+  }, []);
+
+  const getFinancialReport = useCallback(async (from, to) => {
+    return apiRequest(`/reports/summary?from=${encodeURIComponent(from)}&to=${encodeURIComponent(to)}`);
+  }, []);
+
+  // Dashboard Metrics
   const getDashboardMetrics = useCallback(() => {
     const orders = (data.workOrders || []).filter(Boolean);
     const inventory = (data.inventory || []).filter(Boolean);
@@ -591,10 +545,9 @@ export function DataProvider({ children }) {
     const now = new Date();
     const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate());
     const weekStart = new Date(todayStart);
-    weekStart.setDate(todayStart.getDate() - 6); // last 7 days
+    weekStart.setDate(todayStart.getDate() - 6);
     const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
-    // Helpers for period matching (local calendar boundaries)
     const getOrderEffectiveDate = (o) => o?.deliveryDate || o?.entryDate;
 
     const isToday = (dateStr) => {
@@ -620,20 +573,16 @@ export function DataProvider({ children }) {
       return !isNaN(d.getTime()) && d >= monthStart;
     };
 
-    // Active / status counts
     const activeOrders = orders.filter((o) => o && o.status !== 'entregada' && o.status !== 'cancelada');
     const readyOrders = orders.filter((o) => o && o.status === 'lista');
 
-    // Revenue from paid / delivered work orders (exclude cancelled)
     const paidOrders = orders.filter((o) => o && (o.isPaid || o.status === 'entregada') && o.status !== 'cancelada');
     const workOrderRevenue = paidOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
 
-    // Revenue from direct sales (non-cancelled)
     const activeSales = sales.filter((s) => s && !s.isCancelled && s.status !== 'anulada');
     const directSalesRevenue = activeSales.reduce((sum, s) => sum + (s.totalAmount || 0), 0);
     const totalRevenue = workOrderRevenue + directSalesRevenue;
 
-    // TODAY metrics: Work Orders + Direct Sales
     const todayOrders = paidOrders.filter((o) => isToday(getOrderEffectiveDate(o)));
     const todayOrderRevenue = todayOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
     const todaySales = activeSales.filter((s) => isToday(s.date));
@@ -641,24 +590,20 @@ export function DataProvider({ children }) {
     const todayRevenue = todayOrderRevenue + todaySalesRevenue;
     const todayOrdersCount = todayOrders.length + todaySales.length;
 
-    // WEEK metrics
     const weekOrders = paidOrders.filter((o) => isThisWeek(getOrderEffectiveDate(o)));
     const weekOrderRevenue = weekOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
     const weekSales = activeSales.filter((s) => isThisWeek(s.date));
     const weekSalesRevenue = weekSales.reduce((sum, s) => sum + (s.totalAmount || 0), 0);
     const weekRevenue = weekOrderRevenue + weekSalesRevenue;
 
-    // MONTH metrics
     const monthOrders = paidOrders.filter((o) => isThisMonth(getOrderEffectiveDate(o)));
     const monthOrderRevenue = monthOrders.reduce((sum, o) => sum + (o.totalAmount || 0), 0);
     const monthSales = activeSales.filter((s) => isThisMonth(s.date));
     const monthSalesRevenue = monthSales.reduce((sum, s) => sum + (s.totalAmount || 0), 0);
     const monthRevenue = monthOrderRevenue + monthSalesRevenue;
 
-    // Inventory
     const lowStockParts = inventory.filter((p) => p && (p.stock || 0) <= (p.minStock || 0));
 
-    // Status breakdown for chart
     const statusCounts = {
       recibida: orders.filter((o) => o?.status === 'recibida').length,
       diagnostico: orders.filter((o) => o?.status === 'diagnostico').length,
@@ -667,7 +612,6 @@ export function DataProvider({ children }) {
       entregada: orders.filter((o) => o?.status === 'entregada').length,
     };
 
-    // Top mechanic by completed orders this month
     const mechanicStats = {};
     monthOrders.forEach((o) => {
       if (o?.mechanicName) {
@@ -681,18 +625,14 @@ export function DataProvider({ children }) {
       readyOrdersCount: readyOrders.length,
       totalRevenue,
       lowStockCount: lowStockParts.length,
-      // Daily
       todayRevenue,
       todayOrdersCount,
       todayOrderRevenue,
       todaySalesRevenue,
-      // Weekly
       weekRevenue,
       weekOrdersCount: weekOrders.length + weekSales.length,
-      // Monthly
       monthRevenue,
       monthOrdersCount: monthOrders.length + monthSales.length,
-      // Extra
       statusCounts,
       topMechanic: topMechanic ? { name: topMechanic[0], count: topMechanic[1] } : null,
       totalOrdersCount: orders.length,
@@ -700,43 +640,51 @@ export function DataProvider({ children }) {
     };
   }, [data.workOrders, data.inventory, data.sales]);
 
-  const resetToDemo = useCallback(() => {
-    localStorage.removeItem(STORAGE_KEY);
-    commitStore(INITIAL_DATA);
-    return INITIAL_DATA;
-  }, [commitStore]);
+  const resetToDemo = useCallback(async () => {
+    const payload = await apiRequest('/data/reset-demo', { method: 'POST' });
+    const normalized = normalizePayload(payload);
+    setData(normalized);
+    return normalized;
+  }, []);
 
   const exportJSON = useCallback(() => {
     return JSON.stringify(data, null, 2);
   }, [data]);
 
-  const importJSON = useCallback(
-    (jsonString) => {
-      try {
-        const parsed = JSON.parse(jsonString);
-        if (parsed && parsed.inventory && parsed.workOrders) {
-          commitStore(parsed);
-          return true;
-        }
-      } catch (e) {
-        console.error('Import failed', e);
+  const importJSON = useCallback(async (jsonString) => {
+    try {
+      const parsed = JSON.parse(jsonString);
+      if (parsed && parsed.inventory && parsed.workOrders) {
+        const payload = await apiRequest('/data/import', {
+          method: 'POST',
+          body: JSON.stringify(parsed)
+        });
+        const normalized = normalizePayload(payload);
+        setData(normalized);
+        return true;
       }
-      return false;
-    },
-    [commitStore]
-  );
+    } catch (e) {
+      console.error('Import failed', e);
+    }
+    return false;
+  }, []);
 
   return (
     <DataContext.Provider
       value={{
         data,
+        loadingData,
+        refreshAll,
         settings: getSettings(),
         saveSettings,
+        uploadWorkshopLogo,
+        removeWorkshopLogo,
         mechanics: getMechanics(),
         saveMechanic,
         deleteMechanic,
         inventory: getInventory(),
         savePart,
+        adjustPartStock,
         deletePart,
         services: getServices(),
         saveService,
@@ -745,16 +693,34 @@ export function DataProvider({ children }) {
         vehicles: getVehicles(),
         getClientById,
         getVehicleById,
-        saveClientAndVehicle,
+        saveClient,
+        saveVehicle,
         saveFullOrder,
         workOrders: getWorkOrders(),
-        saveWorkOrder,
         updateOrderStatus,
+        updateOrderApproval,
+        addOrderPayment,
+        uploadOrderPhoto,
+        deleteOrderPhoto,
+        createWarrantyOrder,
         cancelWorkOrder,
         deleteWorkOrder,
         sales: getDirectSales(),
         saveDirectSale,
         cancelDirectSale,
+        suppliers: data.suppliers || [],
+        saveSupplier,
+        deleteSupplier,
+        purchases: data.purchases || [],
+        createPurchase,
+        inventoryMovements: data.inventoryMovements || [],
+        expenses: data.expenses || [],
+        currentCashSession: data.currentCashSession,
+        openCashSession,
+        closeCashSession,
+        addExpense,
+        deleteExpense,
+        getFinancialReport,
         getDashboardMetrics,
         resetToDemo,
         exportJSON,
@@ -773,4 +739,3 @@ export function useData() {
   }
   return context;
 }
-

@@ -27,10 +27,14 @@ export default function OrdersView({ onOpenNewOrder, onEditOrder, onViewDetail }
     { value: 'lista',       label: '✅ Lista para Entrega' },
   ];
 
-  const handleStatusChange = (orderId, newStatus, orderNumber) => {
-    updateOrderStatus(orderId, newStatus);
-    const label = STATUS_OPTIONS.find((s) => s.value === newStatus)?.label || newStatus;
-    showToast(`Orden #${orderNumber} → ${label}`);
+  const handleStatusChange = async (orderId, newStatus, orderNumber) => {
+    try {
+      await updateOrderStatus(orderId, newStatus);
+      const label = STATUS_OPTIONS.find((s) => s.value === newStatus)?.label || newStatus;
+      showToast(`Orden #${orderNumber} → ${label}`);
+    } catch (err) {
+      showToast(err.message || 'Error al actualizar estado de la orden', 'danger');
+    }
   };
 
   const handleWhatsApp = (order) => {

@@ -90,17 +90,21 @@ export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectS
       });
   }, [sales, search]);
 
-  const handleCancelSale = (saleId) => {
+  const handleCancelSale = async (saleId) => {
     if (
       window.confirm(
         '¿Estás seguro de anular esta venta? Se devolverán los repuestos al inventario y se restará del total facturado.'
       )
     ) {
-      const sale = cancelDirectSale(saleId);
-      if (sale) {
-        showToast(
-          `Venta #${sale.saleNumber} anulada correctamente. Stock devuelto al inventario.`
-        );
+      try {
+        const sale = await cancelDirectSale(saleId);
+        if (sale) {
+          showToast(
+            `Venta #${sale.saleNumber} anulada correctamente. Stock devuelto al inventario.`
+          );
+        }
+      } catch (err) {
+        showToast(err.message || 'Error al anular la venta', 'danger');
       }
     }
   };

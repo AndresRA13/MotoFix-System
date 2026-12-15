@@ -1,9 +1,11 @@
 import React, { useState, useEffect } from 'react';
 import { useData } from '../../context/DataContext';
+import { useAuth } from '../../context/AuthContext';
 import { useToast } from '../../context/ToastContext';
 
 export default function PartModal({ isOpen, onClose, editingPartId }) {
   const { inventory, savePart } = useData();
+  const { isAdmin } = useAuth();
   const { showToast } = useToast();
 
   const [code, setCode] = useState('');
@@ -42,26 +44,30 @@ export default function PartModal({ isOpen, onClose, editingPartId }) {
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!code.trim() || !name.trim()) {
       showToast('Ingresa código y nombre del repuesto', 'danger');
       return;
     }
 
-    savePart({
-      id: editingPartId || undefined,
-      code: code.trim(),
-      name: name.trim(),
-      category,
-      stock: parseInt(stock) || 0,
-      minStock: parseInt(minStock) || 1,
-      costPrice: parseFloat(costPrice) || 0,
-      sellPrice: parseFloat(sellPrice) || 0
-    });
+    try {
+      await savePart({
+        id: editingPartId || undefined,
+        code: code.trim(),
+        name: name.trim(),
+        category,
+        stock: parseInt(stock) || 0,
+        minStock: parseInt(minStock) || 1,
+        costPrice: parseFloat(costPrice) || 0,
+        sellPrice: parseFloat(sellPrice) || 0
+      });
 
-    showToast('Repuesto guardado en inventario');
-    onClose();
+      showToast('Repuesto guardado en inventario');
+      onClose();
+    } catch (err) {
+      showToast(err.message || 'Error al guardar repuesto', 'danger');
+    }
   };
 
   return (
@@ -149,17 +155,19 @@ export default function PartModal({ isOpen, onClose, editingPartId }) {
             </div>
 
             <div className="grid grid-cols-2 gap-4">
-              <div>
-                <label className="block text-xs font-semibold text-gray-300 mb-1.5">Precio Costo ($)</label>
-                <input
-                  type="number"
-                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
-                  value={costPrice}
-                  onChange={(e) => setCostPrice(e.target.value)}
-                  required
-                />
-              </div>
-              <div>
+              {isAdmin && (
+                <div>
+                  <label className="block text-xs font-semibold text-gray-300 mb-1.5">Precio Costo ($)</label>
+                  <input
+                    type="number"
+                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                    value={costPrice}
+                    onChange={(e) => setCostPrice(e.target.value)}
+                    required
+                  />
+                </div>
+              )}
+              <div className={isAdmin ? '' : 'col-span-2'}>
                 <label className="block text-xs font-semibold text-gray-300 mb-1.5">Precio Venta ($)</label>
                 <input
                   type="number"

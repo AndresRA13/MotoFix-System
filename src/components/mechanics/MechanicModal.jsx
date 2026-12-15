@@ -9,6 +9,7 @@ export default function MechanicModal({ isOpen, onClose, editingMechanicId }) {
   const [name, setName] = useState('');
   const [phone, setPhone] = useState('');
   const [specialty, setSpecialty] = useState('');
+  const [commissionRate, setCommissionRate] = useState(40);
 
   useEffect(() => {
     if (!isOpen) return;
@@ -19,6 +20,7 @@ export default function MechanicModal({ isOpen, onClose, editingMechanicId }) {
         setName(m.name || '');
         setPhone(m.phone || '');
         setSpecialty(m.specialty || '');
+        setCommissionRate(m.commissionRate ?? 40);
         return;
       }
     }
@@ -26,26 +28,32 @@ export default function MechanicModal({ isOpen, onClose, editingMechanicId }) {
     setName('');
     setPhone('');
     setSpecialty('');
+    setCommissionRate(40);
   }, [isOpen, editingMechanicId, mechanics]);
 
   if (!isOpen) return null;
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
     if (!name.trim()) {
       showToast('Ingresa el nombre del mecánico', 'danger');
       return;
     }
 
-    saveMechanic({
-      id: editingMechanicId || undefined,
-      name: name.trim(),
-      phone: phone.trim(),
-      specialty: specialty.trim()
-    });
+    try {
+      await saveMechanic({
+        id: editingMechanicId || undefined,
+        name: name.trim(),
+        phone: phone.trim(),
+        specialty: specialty.trim(),
+        commissionRate: Math.min(100, Math.max(0, parseFloat(commissionRate) || 0))
+      });
 
-    showToast(`Mecánico ${name} guardado correctamente`);
-    onClose();
+      showToast(`Mecánico ${name} guardado correctamente`);
+      onClose();
+    } catch (err) {
+      showToast(err.message || 'Error al guardar mecánico', 'danger');
+    }
   };
 
   return (
@@ -103,6 +111,21 @@ export default function MechanicModal({ isOpen, onClose, editingMechanicId }) {
                 placeholder="Ej: Motores 4T, Inyección Electrónica, Frenos"
                 value={specialty}
                 onChange={(e) => setSpecialty(e.target.value)}
+              />
+            </div>
+
+            <div>
+              <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+                <i className="fa-solid fa-percent text-amber-500 mr-1.5"></i> Comisión sobre Mano de Obra (%)
+              </label>
+              <input
+                type="number"
+                min="0"
+                max="100"
+                step="0.5"
+                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                value={commissionRate}
+                onChange={(e) => setCommissionRate(e.target.value)}
               />
             </div>
           </div>

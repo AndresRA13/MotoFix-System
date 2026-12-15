@@ -21,10 +21,14 @@ export default function MechanicsView({ onOpenAddMechanic, onOpenEditMechanic })
     );
   }, [mechanics, search]);
 
-  const handleDelete = (id, name) => {
+  const handleDelete = async (id, name) => {
     if (window.confirm(`¿Deseas eliminar a ${name} de la lista de mecánicos?`)) {
-      deleteMechanic(id);
-      showToast('Mecánico eliminado');
+      try {
+        await deleteMechanic(id);
+        showToast('Mecánico eliminado');
+      } catch (err) {
+        showToast(err.message || 'Error al eliminar mecánico', 'danger');
+      }
     }
   };
 
@@ -57,6 +61,7 @@ export default function MechanicsView({ onOpenAddMechanic, onOpenEditMechanic })
               <th className="bg-white/[0.02] text-gray-400 font-bold uppercase text-xs tracking-wider px-5 py-4 border-b border-dark-border">Nombre del Mecánico</th>
               <th className="bg-white/[0.02] text-gray-400 font-bold uppercase text-xs tracking-wider px-5 py-4 border-b border-dark-border">Teléfono / Contacto</th>
               <th className="bg-white/[0.02] text-gray-400 font-bold uppercase text-xs tracking-wider px-5 py-4 border-b border-dark-border">Especialidad / Área</th>
+              <th className="bg-white/[0.02] text-gray-400 font-bold uppercase text-xs tracking-wider px-5 py-4 border-b border-dark-border">Comisión</th>
               <th className="bg-white/[0.02] text-gray-400 font-bold uppercase text-xs tracking-wider px-5 py-4 border-b border-dark-border">Acciones</th>
             </tr>
           </thead>
@@ -80,6 +85,9 @@ export default function MechanicsView({ onOpenAddMechanic, onOpenEditMechanic })
                     <span className="bg-amber-500/15 text-amber-400 px-2.5 py-1 rounded text-xs font-semibold inline-flex items-center gap-1.5 border border-amber-500/30">
                       <i className="fa-solid fa-wrench"></i> {m.specialty || 'General'}
                     </span>
+                  </td>
+                  <td className="px-5 py-4 border-b border-white/[0.03] font-bold text-emerald-400">
+                    {m.commissionRate ?? 40}%
                   </td>
                   <td className="px-5 py-4 border-b border-white/[0.03]">
                     <div className="flex items-center gap-1.5">

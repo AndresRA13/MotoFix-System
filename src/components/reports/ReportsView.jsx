@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useState, useMemo, useEffect } from 'react';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
 import { formatMoney, formatDate } from '../../utils/formatters';
@@ -107,7 +107,7 @@ const payIcon = (m = '') => {
    MAIN COMPONENT
 ═══════════════════════════════════════════════════════════════════════ */
 export default function ReportsView() {
-  const { workOrders, sales, getClientById, getVehicleById, settings } = useData();
+  const { workOrders, sales, getClientById, getVehicleById, getFinancialReport, settings } = useData();
   const { showToast } = useToast();
   const currency = settings?.currency || '$';
 
@@ -115,6 +115,22 @@ export default function ReportsView() {
   const [fromDate, setFromDate] = useState(todayStr);
   const [toDate,   setToDate]   = useState(todayStr);
   const [preset,   setPreset]   = useState(0);
+  const [financialSummary, setFinancialSummary] = useState(null);
+
+  useEffect(() => {
+    let active = true;
+    (async () => {
+      try {
+        const res = await getFinancialReport(fromDate, toDate);
+        if (active) setFinancialSummary(res);
+      } catch (err) {
+        console.error('Error cargando resumen financiero:', err);
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [fromDate, toDate, getFinancialReport]);
 
   const applyPreset = (idx) => {
     setPreset(idx);
@@ -462,6 +478,83 @@ export default function ReportsView() {
               </tfoot>
             </table>
           </div>
+        </div>
+      )}
+
+      {/* ── Utilidad Real, Gastos y Liquidación de Mecánicos ── */}
+      {financialSummary && (
+        <div className="space-y-4">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+            <StatCard
+              label="Costo Repuestos"
+              value={formatMoney(financialSummary.totalCostOfGoods, currency)}
+              sub="Costo de inventario vendido"
+              color="text-orange-400"
+              bg="bg-orange-500/5 border-orange-500/20"
+              icon="fa-boxes-stacked"
+            />
+            <StatCard
+              label="Gastos Operativos"
+              value={formatMoney(financialSummary.totalExpenses, currency)}
+              sub="Egresos del período"
+              color="text-red-400"
+              bg="bg-red-500/5 border-red-500/20"
+              icon="fa-money-bill-transfer"
+            />
+            <StatCard
+              label="Comisiones Mecánicos"
+              value={formatMoney(financialSummary.totalCommissions, currency)}
+              sub="Sobre mano de obra"
+              color="text-purple-400"
+              bg="bg-purple-500/5 border-purple-500/20"
+              icon="fa-user-gear"
+            />
+            <StatCard
+              label="Utilidad Neta Real"
+              value={formatMoney(financialSummary.netProfit, currency)}
+              sub={`Margen bruto: ${formatMoney(financialSummary.grossProfit, currency)}`}
+              color={financialSummary.netProfit >= 0 ? 'text-emerald-400' : 'text-red-400'}
+              bg="bg-emerald-500/10 border-emerald-500/30"
+              icon="fa-sack-dollar"
+            />
+          </div>
+
+          {financialSummary.mechanicCommissions?.length > 0 && (
+            <div className="bg-dark-card border border-dark-border rounded-2xl overflow-hidden">
+              <SectionHeader
+                icon="fa-hand-holding-dollar"
+                iconColor="text-purple-400"
+                title="Liquidación de Comisiones por Mecánico"
+                count={financialSummary.mechanicCommissions.length}
+              />
+              <div className="overflow-x-auto">
+                <table className="w-full text-left text-xs">
+                  <thead>
+                    <tr className="border-b border-dark-border text-gray-400 bg-white/[0.015]">
+                      <th className="px-4 py-3">Mecánico</th>
+                      <th className="px-4 py-3 text-center">Órdenes</th>
+                      <th className="px-4 py-3 text-right">Mano de Obra</th>
+                      <th className="px-4 py-3 text-center">% Comisión</th>
+                      <th className="px-4 py-3 text-right">Total a Pagar</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {financialSummary.mechanicCommissions.map((m, idx) => (
+                      <tr key={idx} className="border-b border-white/[0.03] text-gray-200">
+                        <td className="px-4 py-3 font-bold text-white">{m.mechanicName}</td>
+                        <td className="px-4 py-3 text-center">{m.ordersCount}</td>
+                        <td className="px-4 py-3 text-right">{formatMoney(m.laborRevenue, currency)}</td>
+                        <td className="px-4 py-3 text-center text-amber-400 font-bold">{m.commissionRate}%</td>
+                        <td className="px-4 py-3 text-right font-black text-emerald-400">
+                          {formatMoney(m.commissionAmount, currency)}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          )}
         </div>
       )}
 

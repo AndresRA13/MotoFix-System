@@ -1,82 +1,119 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
-import {
-  signInWithEmailAndPassword,
-  createUserWithEmailAndPassword,
-  signOut,
-  onAuthStateChanged
-} from 'firebase/auth';
-import { auth } from '../firebase/config';
+import { apiRequest, getAuthToken, setAuthToken } from '../api/client';
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [hasUsers, setHasUsers] = useState(true);
 
   useEffect(() => {
-    if (!auth) {
-      setLoading(false);
-      return;
+    let active = true;
+
+    async function verifySession() {
+      try {
+        const status = await apiRequest('/auth/setup-status').catch(() => ({ hasUsers: true }));
+        if (active) setHasUsers(Boolean(status?.hasUsers));
+
+        const token = getAuthToken();
+        if (!token) {
+          if (active) setLoading(false);
+          return;
+        }
+
+        const res = await apiRequest('/auth/me');
+        if (active) {
+          setUser(res.user || null);
+        }
+      } catch {
+        setAuthToken(null);
+        if (active) setUser(null);
+      } finally {
+        if (active) setLoading(false);
+      }
     }
 
-    const unsubscribe = onAuthStateChanged(auth, (currentUser) => {
-      setUser(currentUser);
-      setLoading(false);
-    });
+    verifySession();
 
-    return () => unsubscribe();
+    const handleUnauthorized = () => {
+      setAuthToken(null);
+      setUser(null);
+    };
+
+    window.addEventListener('motofix:unauthorized', handleUnauthorized);
+    return () => {
+      active = false;
+      window.removeEventListener('motofix:unauthorized', handleUnauthorized);
+    };
   }, []);
 
   const login = async (email, password) => {
     try {
-      const res = await signInWithEmailAndPassword(auth, email, password);
+      const res = await apiRequest('/auth/login', {
+        method: 'POST',
+        body: JSON.stringify({ email, password })
+      });
+      setAuthToken(res.token);
+      setUser(res.user);
+      setHasUsers(true);
       return { success: true, user: res.user };
     } catch (err) {
       console.error('Login error:', err);
-      let message = 'Error al iniciar sesión';
-      if (
-        err.code === 'auth/invalid-credential' ||
-        err.code === 'auth/wrong-password' ||
-        err.code === 'auth/user-not-found'
-      ) {
-        message = 'Correo o contraseña incorrectos';
-      } else if (err.code === 'auth/invalid-email') {
-        message = 'El formato del correo es inválido';
-      }
-      return { success: false, error: message };
+      return { success: false, error: err.message || 'Error al iniciar sesión' };
     }
   };
 
-  const register = async (email, password) => {
+  const register = async (email, password, name) => {
     try {
-      const res = await createUserWithEmailAndPassword(auth, email, password);
+      const res = await apiRequest('/auth/register', {
+        method: 'POST',
+        body: JSON.stringify({ email, password, name })
+      });
+      setAuthToken(res.token);
+      setUser(res.user);
+      setHasUsers(true);
       return { success: true, user: res.user };
     } catch (err) {
       console.error('Register error:', err);
-      let message = 'Error al registrar la cuenta';
-      if (err.code === 'auth/email-already-in-use') {
-        message = 'El correo electrónico ya está registrado';
-      } else if (err.code === 'auth/weak-password') {
-        message = 'La contraseña debe tener al menos 6 caracteres';
-      } else if (err.code === 'auth/invalid-email') {
-        message = 'El correo electrónico no es válido';
-      }
-      return { success: false, error: message };
+      return { success: false, error: err.message || 'Error al registrar la cuenta' };
     }
   };
 
   const logout = async () => {
     try {
-      await signOut(auth);
-      return { success: true };
-    } catch (err) {
-      console.error('Logout error:', err);
-      return { success: false, error: err.message };
+      if (getAuthToken()) {
+        await apiRequest('/auth/logout', { method: 'POST' }).catch(() => {});
+      }
+    } finally {
+      setAuthToken(null);
+      setUser(null);
     }
+    return { success: true };
   };
 
+  const role = user?.role || 'mecanico';
+  const isAdmin = role === 'admin';
+  const isRecepcion = role === 'recepcion';
+  const isMecanico = role === 'mecanico';
+
   return (
-    <AuthContext.Provider value={{ user, loading, login, register, logout }}>
+    <AuthContext.Provider
+      value={{
+        user,
+        loading,
+        hasUsers,
+        role,
+        isAdmin,
+        isRecepcion,
+        isMecanico,
+        canManageFinances: isAdmin || isRecepcion,
+        canEditCatalog: isAdmin || isRecepcion,
+        login,
+        register,
+        logout
+      }}
+    >
       {children}
     </AuthContext.Provider>
   );
@@ -89,4 +126,3 @@ export function useAuth() {
   }
   return context;
 }
-

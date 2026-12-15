@@ -4,11 +4,12 @@ import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
 import { useModal } from '../../context/ModalContext';
 import { useToast } from '../../context/ToastContext';
+import { resolveAssetUrl } from '../../api/client';
 
 export default function Sidebar({ isOpen, onClose }) {
   const navigate = useNavigate();
   const { getDashboardMetrics, settings } = useData();
-  const { user, logout } = useAuth();
+  const { user, role, logout } = useAuth();
   const { openNewOrder } = useModal();
   const { showToast } = useToast();
   const metrics = getDashboardMetrics();
@@ -22,26 +23,32 @@ export default function Sidebar({ isOpen, onClose }) {
 
   const navItems = [
     { section: 'Operación Taller' },
-    { id: 'dashboard', path: '/dashboard', label: 'Dashboard', icon: 'fa-chart-pie' },
+    { id: 'dashboard', path: '/dashboard', label: 'Dashboard', icon: 'fa-chart-pie', roles: ['admin', 'recepcion', 'mecanico'] },
     {
       id: 'orders',
       path: '/orders',
       label: 'Órdenes Activas',
       icon: 'fa-wrench',
-      badge: metrics.activeOrdersCount
+      badge: metrics.activeOrdersCount,
+      roles: ['admin', 'recepcion', 'mecanico']
     },
-    { id: 'pos', path: '/pos', label: 'Cobro & POS', icon: 'fa-file-invoice-dollar' },
-    { id: 'history', path: '/history', label: 'Historial Entregadas', icon: 'fa-box-archive' },
+    { id: 'pos', path: '/pos', label: 'Cobro & POS', icon: 'fa-file-invoice-dollar', roles: ['admin', 'recepcion'] },
+    { id: 'cash-register', path: '/cash-register', label: 'Caja & Gastos', icon: 'fa-vault', roles: ['admin', 'recepcion'] },
+    { id: 'history', path: '/history', label: 'Historial Entregadas', icon: 'fa-box-archive', roles: ['admin', 'recepcion'] },
 
     { section: 'Gestión' },
-    { id: 'mechanics', path: '/mechanics', label: 'Mecánicos', icon: 'fa-user-gear' },
-    { id: 'inventory', path: '/inventory', label: 'Inventario & Tarifas', icon: 'fa-boxes-stacked' },
-    { id: 'clients', path: '/clients', label: 'Clientes & Motos', icon: 'fa-address-book' },
+    { id: 'mechanics', path: '/mechanics', label: 'Mecánicos', icon: 'fa-user-gear', roles: ['admin', 'recepcion'] },
+    { id: 'inventory', path: '/inventory', label: 'Inventario & Tarifas', icon: 'fa-boxes-stacked', roles: ['admin', 'recepcion', 'mecanico'] },
+    { id: 'clients', path: '/clients', label: 'Clientes & Motos', icon: 'fa-address-book', roles: ['admin', 'recepcion', 'mecanico'] },
 
     { section: 'Sistema' },
-    { id: 'reports', path: '/reports', label: 'Reportes & Estadísticas', icon: 'fa-chart-line' },
-    { id: 'settings', path: '/settings', label: 'Configuración', icon: 'fa-sliders' }
-  ];
+    { id: 'reports', path: '/reports', label: 'Reportes & Utilidad', icon: 'fa-chart-line', roles: ['admin'] },
+    { id: 'settings', path: '/settings', label: 'Configuración & Usuarios', icon: 'fa-sliders', roles: ['admin'] }
+  ].filter((item, idx, arr) => {
+    if (!item.section) return !item.roles || item.roles.includes(role);
+    const nextNonSection = arr.slice(idx + 1).find((n) => !n.section);
+    return nextNonSection && (!nextNonSection.roles || nextNonSection.roles.includes(role));
+  });
 
   const handleQuickNewOrder = () => {
     onClose?.();
@@ -67,15 +74,25 @@ export default function Sidebar({ isOpen, onClose }) {
       >
         {/* Encabezado del Menú */}
         <div className="p-5 flex items-center justify-between border-b border-dark-border">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-600 text-black rounded-xl flex items-center justify-center text-lg shadow-[0_0_20px_rgba(245,158,11,0.3)] shrink-0">
-              <i className="fa-solid fa-motorcycle"></i>
-            </div>
-            <div>
+          <div className="flex items-center gap-3 min-w-0">
+            {settings?.logoUrl ? (
+              <div className="w-10 h-10 bg-black/40 border border-dark-border rounded-xl flex items-center justify-center overflow-hidden shrink-0">
+                <img
+                  src={resolveAssetUrl(settings.logoUrl)}
+                  alt={settings?.name || 'Logo'}
+                  className="w-full h-full object-contain p-1"
+                />
+              </div>
+            ) : (
+              <div className="w-10 h-10 bg-gradient-to-br from-amber-500 to-amber-600 text-black rounded-xl flex items-center justify-center text-lg shadow-[0_0_20px_rgba(245,158,11,0.3)] shrink-0">
+                <i className="fa-solid fa-motorcycle"></i>
+              </div>
+            )}
+            <div className="min-w-0">
               <h1 className="text-lg font-black tracking-tight text-white leading-tight">
                 MOTO<span className="text-amber-500">FIX</span> PRO
               </h1>
-              <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold">
+              <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold truncate">
                 {settings?.name || 'Taller & Repuestos'}
               </p>
             </div>
@@ -155,7 +172,7 @@ export default function Sidebar({ isOpen, onClose }) {
                   </span>
                   <span className="text-[10px] text-gray-400 truncate leading-tight mt-0.5 flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                    <span className="truncate max-w-[130px]">{user.email || 'Admin'}</span>
+                    <span className="truncate max-w-[130px] uppercase font-bold text-amber-400">{role}</span>
                   </span>
                 </div>
               </div>

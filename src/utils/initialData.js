@@ -4,7 +4,8 @@ export const DEFAULT_SETTINGS = {
   phone: '+57 300 456 7890',
   address: 'Av. Principal #45-12, Sector Taller',
   currency: '$',
-  invoiceFooter: '¡Gracias por confiar en MotoFix Pro! Garantía de 30 días en mano de obra.'
+  invoiceFooter: '¡Gracias por confiar en MotoFix Pro! Garantía de 30 días en mano de obra.',
+  logoUrl: ''
 };
 
 export const DEFAULT_MECHANICS = [

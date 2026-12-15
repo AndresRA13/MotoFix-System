@@ -1,6 +1,8 @@
 import React, { useState, useEffect } from 'react';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
+import { resolveAssetUrl } from '../../api/client';
+import UsersManagementPanel from './UsersManagementPanel';
 import {
   exportInventoryToCSV,
   exportServicesToCSV,
@@ -9,10 +11,35 @@ import {
   exportClientsToCSV
 } from '../../utils/exporter';
 
+function resizeLogoToPngDataUrl(file, maxSize = 512) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error('No se pudo leer el archivo'));
+    reader.onload = (e) => {
+      const img = new Image();
+      img.onerror = () => reject(new Error('Imagen inválida'));
+      img.onload = () => {
+        const scale = Math.min(1, maxSize / Math.max(img.width, img.height));
+        const canvas = document.createElement('canvas');
+        canvas.width = Math.max(1, Math.round(img.width * scale));
+        canvas.height = Math.max(1, Math.round(img.height * scale));
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        resolve(canvas.toDataURL('image/png'));
+      };
+      img.src = e.target.result;
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function SettingsView() {
   const {
     settings,
     saveSettings,
+    uploadWorkshopLogo,
+    removeWorkshopLogo,
     resetToDemo,
     exportJSON,
     importJSON,
@@ -33,6 +60,7 @@ export default function SettingsView() {
   const [currency, setCurrency] = useState('$');
   const [address, setAddress] = useState('');
   const [footer, setFooter] = useState('');
+  const [uploadingLogo, setUploadingLogo] = useState(false);
 
   useEffect(() => {
     if (settings) {
@@ -45,17 +73,47 @@ export default function SettingsView() {
     }
   }, [settings]);
 
-  const handleSaveSettings = (e) => {
+  const handleSaveSettings = async (e) => {
     e.preventDefault();
-    saveSettings({
-      name: name.trim(),
-      nit: nit.trim(),
-      phone: phone.trim(),
-      currency: currency.trim() || '$',
-      address: address.trim(),
-      invoiceFooter: footer.trim()
-    });
-    showToast('Configuración guardada correctamente');
+    try {
+      await saveSettings({
+        name: name.trim(),
+        nit: nit.trim(),
+        phone: phone.trim(),
+        currency: currency.trim() || '$',
+        address: address.trim(),
+        invoiceFooter: footer.trim()
+      });
+      showToast('Configuración guardada correctamente');
+    } catch (err) {
+      showToast(err.message || 'Error al guardar configuración', 'danger');
+    }
+  };
+
+  const handleLogoChange = async (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    setUploadingLogo(true);
+    try {
+      const imageBase64 = await resizeLogoToPngDataUrl(file);
+      await uploadWorkshopLogo(imageBase64);
+      showToast('Logotipo del taller actualizado');
+    } catch (err) {
+      showToast(err.message || 'Error al subir logotipo', 'danger');
+    } finally {
+      setUploadingLogo(false);
+      e.target.value = '';
+    }
+  };
+
+  const handleRemoveLogo = async () => {
+    if (!window.confirm('¿Quitar el logotipo personalizado y volver al ícono por defecto?')) return;
+    try {
+      await removeWorkshopLogo();
+      showToast('Logotipo eliminado', 'info');
+    } catch (err) {
+      showToast(err.message || 'Error al quitar logotipo', 'danger');
+    }
   };
 
   const handleExportBackup = () => {
@@ -75,10 +133,10 @@ export default function SettingsView() {
     if (!file) return;
 
     const reader = new FileReader();
-    reader.onload = (evt) => {
+    reader.onload = async (evt) => {
       const content = evt.target?.result;
       if (typeof content === 'string') {
-        const success = importJSON(content);
+        const success = await importJSON(content);
         if (success) {
           showToast('Base de datos restaurada correctamente');
         } else {
@@ -90,14 +148,18 @@ export default function SettingsView() {
     e.target.value = '';
   };
 
-  const handleResetDemo = () => {
+  const handleResetDemo = async () => {
     if (
       window.confirm(
         '¿Cargar datos de prueba iniciales? Esto restaurará motocicletas, mecánicos y repuestos demo.'
       )
     ) {
-      resetToDemo();
-      showToast('Datos demo cargados con éxito');
+      try {
+        await resetToDemo();
+        showToast('Datos demo cargados con éxito');
+      } catch (err) {
+        showToast(err.message || 'Error al restaurar datos demo', 'danger');
+      }
     }
   };
 
@@ -155,6 +217,49 @@ export default function SettingsView() {
           <h3 className="text-base font-bold text-white flex items-center gap-2 mb-5">
             <i className="fa-solid fa-store text-amber-500"></i> Información del Taller Mecánico
           </h3>
+
+          {/* Logotipo del Taller */}
+          <div className="mb-5 p-4 rounded-xl bg-white/[0.02] border border-dark-border flex flex-col sm:flex-row items-center gap-4">
+            <div className="w-20 h-20 rounded-xl bg-black/40 border border-dark-border flex items-center justify-center overflow-hidden shrink-0">
+              {settings?.logoUrl ? (
+                <img
+                  src={resolveAssetUrl(settings.logoUrl)}
+                  alt="Logo del taller"
+                  className="w-full h-full object-contain p-1.5"
+                />
+              ) : (
+                <i className="fa-solid fa-motorcycle text-2xl text-amber-500"></i>
+              )}
+            </div>
+            <div className="flex-1 text-center sm:text-left">
+              <h4 className="text-sm font-bold text-white">Logotipo del Taller</h4>
+              <p className="text-xs text-gray-400 mt-0.5">
+                Se muestra en el menú lateral, pantalla de inicio, seguimiento de clientes y tickets impresos (PNG/JPG/WEBP).
+              </p>
+              <div className="flex items-center justify-center sm:justify-start gap-2 mt-2.5 flex-wrap">
+                <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 hover:bg-amber-500 hover:text-black text-xs font-bold transition-all cursor-pointer">
+                  <i className="fa-solid fa-upload"></i>
+                  {uploadingLogo ? 'Subiendo...' : settings?.logoUrl ? 'Cambiar Logo' : 'Subir Logo'}
+                  <input
+                    type="file"
+                    accept="image/png,image/jpeg,image/webp"
+                    className="hidden"
+                    disabled={uploadingLogo}
+                    onChange={handleLogoChange}
+                  />
+                </label>
+                {settings?.logoUrl && (
+                  <button
+                    type="button"
+                    onClick={handleRemoveLogo}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-red-500/15 border border-red-500/30 text-red-400 hover:bg-red-500 hover:text-white text-xs font-bold transition-all cursor-pointer"
+                  >
+                    <i className="fa-solid fa-trash"></i> Quitar
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
 
           <form onSubmit={handleSaveSettings} className="flex flex-col gap-4">
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
@@ -437,6 +542,8 @@ export default function SettingsView() {
           </div>
         </div>
       </div>
+
+      <UsersManagementPanel />
     </section>
   );
 }

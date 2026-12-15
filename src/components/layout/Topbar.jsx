@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
 import { useModal } from '../../context/ModalContext';
+import { resolveAssetUrl } from '../../api/client';
 
 const TITLES = {
   dashboard: {
@@ -32,13 +33,17 @@ const TITLES = {
     main: 'Punto de Venta & Cobro',
     sub: 'Facturación y caja'
   },
+  'cash-register': {
+    main: 'Caja & Gastos Operativos',
+    sub: 'Apertura, arqueo de turno y control de egresos'
+  },
   settings: {
-    main: 'Configuración del Taller',
-    sub: 'Datos de la empresa y copias de seguridad'
+    main: 'Configuración & Usuarios',
+    sub: 'Datos del taller, roles de acceso y copias de seguridad'
   },
   reports: {
-    main: 'Reportes & Estadísticas',
-    sub: 'Consulta el rendimiento del taller por período de tiempo'
+    main: 'Reportes, Utilidad & Comisiones',
+    sub: 'Rentabilidad neta, costos y liquidación de mecánicos'
   }
 };
 
@@ -96,7 +101,15 @@ export default function Topbar({ onOpenNewOrder, onToggleMenu }) {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
-          <i className="fa-solid fa-store text-amber-500 text-xs"></i>
+          {settings?.logoUrl ? (
+            <img
+              src={resolveAssetUrl(settings.logoUrl)}
+              alt="Logo"
+              className="w-5 h-5 object-contain rounded"
+            />
+          ) : (
+            <i className="fa-solid fa-store text-amber-500 text-xs"></i>
+          )}
           <span className="max-w-[150px] truncate">{settings?.name || 'MotoFix Pro'}</span>
         </div>
       </div>

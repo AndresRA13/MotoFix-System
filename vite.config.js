@@ -8,15 +8,24 @@ export default defineConfig({
     react(),
     tailwindcss()
   ],
+  server: {
+    proxy: {
+      '/api': {
+        target: 'http://localhost:3000',
+        changeOrigin: true
+      },
+      '/uploads': {
+        target: 'http://localhost:3000',
+        changeOrigin: true
+      }
+    }
+  },
   build: {
     rollupOptions: {
       output: {
         manualChunks(id) {
           if (/node_modules[\\/](react|react-dom|scheduler)[\\/]/.test(id)) {
             return 'vendor';
-          }
-          if (/node_modules[\\/]@?firebase[\\/]/.test(id)) {
-            return 'firebase';
           }
           if (/node_modules[\\/]chart\.js[\\/]/.test(id)) {
             return 'chart';

@@ -33,6 +33,8 @@ export default function NewOrderModal({
   const [fuel, setFuel] = useState('1/2');
   const [mechanic, setMechanic] = useState('');
   const [issue, setIssue] = useState('');
+  const [approvalStatus, setApprovalStatus] = useState('aprobada');
+  const [warrantyDays, setWarrantyDays] = useState(30);
 
   // Checklist State
   const [checkCasco, setCheckCasco] = useState(true);
@@ -65,6 +67,8 @@ export default function NewOrderModal({
         setFuel(vehicle.fuelLevel || '1/2');
         setMechanic(order.mechanicName || (mechanics[0]?.name || ''));
         setIssue(order.issueDescription || '');
+        setApprovalStatus(order.approvalStatus || 'aprobada');
+        setWarrantyDays(order.warrantyDays ?? 30);
 
         if (order.visualCheck) {
           setCheckCasco(!!order.visualCheck.casco);
@@ -88,6 +92,8 @@ export default function NewOrderModal({
     setFuel('1/2');
     setMechanic(mechanics[0]?.name || 'Taller General');
     setIssue('');
+    setApprovalStatus('aprobada');
+    setWarrantyDays(30);
     setCheckCasco(true);
     setCheckEspejos(true);
     setCheckRayones(false);
@@ -117,6 +123,13 @@ export default function NewOrderModal({
     if (type === 'part') {
       const part = inventory.find((p) => p.id === id);
       if (part) {
+        const alreadyInDraft = draftItems
+          .filter((i) => i.type === 'part' && i.id === part.id)
+          .reduce((sum, i) => sum + (Number(i.qty) || 1), 0);
+        if (part.stock < alreadyInDraft + qty) {
+          showToast(`Stock insuficiente para "${part.name}" (disponible: ${part.stock})`, 'danger');
+          return;
+        }
         setDraftItems((prev) => [
           ...prev,
           {
@@ -161,7 +174,7 @@ export default function NewOrderModal({
 
   const totalAmount = draftItems.reduce((sum, item) => sum + item.qty * item.price, 0);
 
-  const handleSubmit = (e) => {
+  const handleSubmit = async (e) => {
     e.preventDefault();
 
     if (!clientName.trim() || !plate.trim() || !issue.trim()) {
@@ -169,9 +182,13 @@ export default function NewOrderModal({
       return;
     }
 
+    const selectedMechObj = mechanics.find((m) => m.name === mechanic);
     const orderData = {
       id: editingOrderId || undefined,
+      mechanicId: selectedMechObj?.id || undefined,
       mechanicName: mechanic,
+      approvalStatus,
+      warrantyDays: Math.max(0, parseInt(warrantyDays, 10) || 0),
       issueDescription: issue.trim(),
       visualCheck: {
         casco: checkCasco,
@@ -184,15 +201,19 @@ export default function NewOrderModal({
       totalAmount
     };
 
-    // Single atomic save: client + vehicle + order in one commitStore call
-    const saved = saveFullOrder(
-      { name: clientName.trim(), phone: phone.trim(), document: doc.trim() },
-      { plate: plate.trim(), brand: brand.trim(), km: parseInt(km) || 0, fuelLevel: fuel },
-      orderData
-    );
+    try {
+      // Single atomic save in MySQL via backend API
+      const saved = await saveFullOrder(
+        { name: clientName.trim(), phone: phone.trim(), document: doc.trim() },
+        { plate: plate.trim(), brand: brand.trim(), km: parseInt(km) || 0, fuelLevel: fuel },
+        orderData
+      );
 
-    showToast(`Orden #${saved.orderNumber} guardada exitosamente`);
-    onClose();
+      showToast(`Orden #${saved.orderNumber} guardada exitosamente`);
+      onClose();
+    } catch (err) {
+      showToast(err.message || 'Error al guardar la orden de trabajo', 'danger');
+    }
   };
 
   return (
@@ -345,6 +366,34 @@ export default function NewOrderModal({
                       <i className="fa-solid fa-user-plus text-amber-500"></i>
                     </button>
                   </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-3.5">
+                <div>
+                  <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+                    <i className="fa-solid fa-file-signature text-amber-500 mr-1.5"></i> Aprobación de Cotización
+                  </label>
+                  <select
+                    className="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500 cursor-pointer"
+                    value={approvalStatus}
+                    onChange={(e) => setApprovalStatus(e.target.value)}
+                  >
+                    <option value="aprobada">Aprobada por el cliente</option>
+                    <option value="pendiente">Pendiente de aprobación (Cotización)</option>
+                  </select>
+                </div>
+                <div>
+                  <label className="block text-xs font-semibold text-gray-300 mb-1.5">
+                    <i className="fa-solid fa-shield-halved text-amber-500 mr-1.5"></i> Días de Garantía
+                  </label>
+                  <input
+                    type="number"
+                    min="0"
+                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                    value={warrantyDays}
+                    onChange={(e) => setWarrantyDays(e.target.value)}
+                  />
                 </div>
               </div>
             </div>

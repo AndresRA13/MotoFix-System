@@ -1,6 +1,7 @@
 import React from 'react';
 import { useData } from '../../context/DataContext';
 import { formatMoney, formatDate, STATUS_MAP } from '../../utils/formatters';
+import { resolveAssetUrl } from '../../api/client';
 
 export default function PrintContainer({ printJob }) {
   const { settings, getClientById, getVehicleById } = useData();
@@ -19,6 +20,13 @@ export default function PrintContainer({ printJob }) {
       <div id="print-container">
         <div className="print-ticket">
           <div className="print-header">
+            {settings?.logoUrl && (
+              <img
+                src={resolveAssetUrl(settings.logoUrl)}
+                alt={settings.name}
+                style={{ maxHeight: '64px', maxWidth: '180px', margin: '0 auto 6px', objectFit: 'contain' }}
+              />
+            )}
             <h2>{settings.name}</h2>
             <p>
               NIT: {settings.nit} | Tel: {settings.phone}
@@ -106,6 +114,13 @@ export default function PrintContainer({ printJob }) {
       <div id="print-container">
         <div className="print-ticket">
           <div className="print-header">
+            {settings?.logoUrl && (
+              <img
+                src={resolveAssetUrl(settings.logoUrl)}
+                alt={settings.name}
+                style={{ maxHeight: '64px', maxWidth: '180px', margin: '0 auto 6px', objectFit: 'contain' }}
+              />
+            )}
             <h2>{settings.name}</h2>
             <p>
               NIT: {settings.nit} | Tel: {settings.phone}

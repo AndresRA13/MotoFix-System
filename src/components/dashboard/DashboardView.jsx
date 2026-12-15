@@ -4,6 +4,7 @@ import StatusChart from './StatusChart';
 import LowStockList from './LowStockList';
 import RecentOrdersTable from './RecentOrdersTable';
 import { useData } from '../../context/DataContext';
+import { useAuth } from '../../context/AuthContext';
 import { useModal } from '../../context/ModalContext';
 import { formatMoney, formatDate } from '../../utils/formatters';
 
@@ -22,6 +23,7 @@ export default function DashboardView({ onViewDetail }) {
   } = useData();
 
   const metrics = getDashboardMetrics();
+  const { isMecanico } = useAuth();
   const currency = settings?.currency || '$';
 
   // Last 5 delivered + paid orders for activity feed
@@ -51,24 +53,39 @@ export default function DashboardView({ onViewDetail }) {
           iconBg="rgba(245,158,11,0.15)"
           iconColor="#f59e0b"
         />
-        <MetricCard
-          label="Ingresos Hoy"
-          value={formatMoney(metrics.todayRevenue, currency)}
-          subLabel={`${metrics.todayOrdersCount} cobro${metrics.todayOrdersCount !== 1 ? 's' : ''} (Órdenes: ${formatMoney(metrics.todayOrderRevenue, currency)} · Mostrador: ${formatMoney(metrics.todaySalesRevenue, currency)})`}
-          icon="fa-sun"
-          accent="#10b981"
-          iconBg="rgba(16,185,129,0.15)"
-          iconColor="#10b981"
-        />
-        <MetricCard
-          label="Ingresos Esta Semana"
-          value={formatMoney(metrics.weekRevenue, currency)}
-          subLabel={`${metrics.weekOrdersCount} transacciones`}
-          icon="fa-calendar-week"
-          accent="#3b82f6"
-          iconBg="rgba(59,130,246,0.15)"
-          iconColor="#3b82f6"
-        />
+        {!isMecanico && (
+          <>
+            <MetricCard
+              label="Ingresos Hoy"
+              value={formatMoney(metrics.todayRevenue, currency)}
+              subLabel={`${metrics.todayOrdersCount} cobro${metrics.todayOrdersCount !== 1 ? 's' : ''} (Órdenes: ${formatMoney(metrics.todayOrderRevenue, currency)} · Mostrador: ${formatMoney(metrics.todaySalesRevenue, currency)})`}
+              icon="fa-sun"
+              accent="#10b981"
+              iconBg="rgba(16,185,129,0.15)"
+              iconColor="#10b981"
+            />
+            <MetricCard
+              label="Ingresos Esta Semana"
+              value={formatMoney(metrics.weekRevenue, currency)}
+              subLabel={`${metrics.weekOrdersCount} transacciones`}
+              icon="fa-calendar-week"
+              accent="#3b82f6"
+              iconBg="rgba(59,130,246,0.15)"
+              iconColor="#3b82f6"
+            />
+          </>
+        )}
+        {isMecanico && (
+          <MetricCard
+            label="Listas para Entregar"
+            value={metrics.readyOrdersCount}
+            subLabel="órdenes terminadas"
+            icon="fa-circle-check"
+            accent="#10b981"
+            iconBg="rgba(16,185,129,0.15)"
+            iconColor="#10b981"
+          />
+        )}
         <MetricCard
           label="Alertas de Stock"
           value={metrics.lowStockCount}
@@ -80,45 +97,47 @@ export default function DashboardView({ onViewDetail }) {
         />
       </div>
 
-      {/* ── ROW 2: Secondary KPIs ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-        <MetricCard
-          label="Ingresos del Mes"
-          value={formatMoney(metrics.monthRevenue, currency)}
-          subLabel={`${metrics.monthOrdersCount} cobros este mes`}
-          icon="fa-calendar-days"
-          accent="#8b5cf6"
-          iconBg="rgba(139,92,246,0.15)"
-          iconColor="#8b5cf6"
-        />
-        <MetricCard
-          label="Ingresos Totales"
-          value={formatMoney(metrics.totalRevenue, currency)}
-          subLabel={`${metrics.completedOrdersCount} órdenes completadas`}
-          icon="fa-sack-dollar"
-          accent="#06b6d4"
-          iconBg="rgba(6,182,212,0.15)"
-          iconColor="#06b6d4"
-        />
-        <MetricCard
-          label="Ventas Directas Hoy"
-          value={formatMoney(metrics.todaySalesRevenue, currency)}
-          subLabel="mostrador / repuestos"
-          icon="fa-cart-shopping"
-          accent="#f97316"
-          iconBg="rgba(249,115,22,0.15)"
-          iconColor="#f97316"
-        />
-        <MetricCard
-          label="Mejor Mecánico (Mes)"
-          value={metrics.topMechanic ? metrics.topMechanic.name.split(' ')[0] : '—'}
-          subLabel={metrics.topMechanic ? `${metrics.topMechanic.count} orden${metrics.topMechanic.count !== 1 ? 'es' : ''} entregadas` : 'Sin datos aún'}
-          icon="fa-user-gear"
-          accent="#eab308"
-          iconBg="rgba(234,179,8,0.15)"
-          iconColor="#eab308"
-        />
-      </div>
+      {/* ── ROW 2: Secondary KPIs (Oculto para mecánicos) ── */}
+      {!isMecanico && (
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <MetricCard
+            label="Ingresos del Mes"
+            value={formatMoney(metrics.monthRevenue, currency)}
+            subLabel={`${metrics.monthOrdersCount} cobros este mes`}
+            icon="fa-calendar-days"
+            accent="#8b5cf6"
+            iconBg="rgba(139,92,246,0.15)"
+            iconColor="#8b5cf6"
+          />
+          <MetricCard
+            label="Ingresos Totales"
+            value={formatMoney(metrics.totalRevenue, currency)}
+            subLabel={`${metrics.completedOrdersCount} órdenes completadas`}
+            icon="fa-sack-dollar"
+            accent="#06b6d4"
+            iconBg="rgba(6,182,212,0.15)"
+            iconColor="#06b6d4"
+          />
+          <MetricCard
+            label="Ventas Directas Hoy"
+            value={formatMoney(metrics.todaySalesRevenue, currency)}
+            subLabel="mostrador / repuestos"
+            icon="fa-cart-shopping"
+            accent="#f97316"
+            iconBg="rgba(249,115,22,0.15)"
+            iconColor="#f97316"
+          />
+          <MetricCard
+            label="Mejor Mecánico (Mes)"
+            value={metrics.topMechanic ? metrics.topMechanic.name.split(' ')[0] : '—'}
+            subLabel={metrics.topMechanic ? `${metrics.topMechanic.count} orden${metrics.topMechanic.count !== 1 ? 'es' : ''} entregadas` : 'Sin datos aún'}
+            icon="fa-user-gear"
+            accent="#eab308"
+            iconBg="rgba(234,179,8,0.15)"
+            iconColor="#eab308"
+          />
+        </div>
+      )}
 
       {/* ── ROW 3: Chart + Low Stock + Activity ── */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
