@@ -1,5 +1,6 @@
 import React, { useState, useMemo } from 'react';
 import PlateBadge from '../common/PlateBadge';
+import MotorcycleModelPicker from '../common/MotorcycleModelPicker';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
 import { useModal } from '../../context/ModalContext';
@@ -571,6 +572,25 @@ export default function ClientsView({ onOpenVehicleHistory }) {
           <div className="bg-dark-card border border-dark-border rounded-xl w-full max-w-md p-6 space-y-4">
             <h3 className="text-base font-bold text-white">Vincular Motocicleta</h3>
             <form onSubmit={handleSaveVehicle} className="space-y-3">
+              <div>
+                <label className="block text-[11px] font-semibold text-gray-400 mb-1">
+                  Buscar Moto en Catálogo (auto-completa marca, modelo y cilindraje)
+                </label>
+                <MotorcycleModelPicker
+                  value={`${vBrand} ${vModel}`.trim()}
+                  vehicles={vehicles}
+                  onChangeText={(text) => {
+                    const parts = text.split(' ');
+                    setVBrand(parts[0] || '');
+                    setVModel(parts.slice(1).join(' '));
+                  }}
+                  onSelect={(item) => {
+                    setVBrand(item.brand);
+                    setVModel(item.model);
+                    if (item.cylinder) setVCylinder(item.cylinder);
+                  }}
+                />
+              </div>
               <div className="grid grid-cols-2 gap-3">
                 <input
                   type="text"

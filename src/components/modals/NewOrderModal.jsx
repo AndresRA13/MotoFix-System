@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
 import { formatMoney } from '../../utils/formatters';
+import MotorcycleModelPicker from '../common/MotorcycleModelPicker';
 
 export default function NewOrderModal({
   isOpen,
@@ -29,6 +30,7 @@ function NewOrderModalContent({
     inventory,
     services,
     mechanics,
+    vehicles,
     workOrders,
     getClientById,
     getVehicleById,
@@ -50,6 +52,9 @@ function NewOrderModalContent({
   const [brand, setBrand] = useState(() =>
     editingOrder ? `${editingVehicle.brand || ''} ${editingVehicle.model || ''}`.trim() : ''
   );
+  const [selectedBrand, setSelectedBrand] = useState(() => editingVehicle.brand || '');
+  const [selectedModel, setSelectedModel] = useState(() => editingVehicle.model || '');
+  const [selectedCylinder, setSelectedCylinder] = useState(() => editingVehicle.cylinder || '');
   const [km, setKm] = useState(() => editingVehicle.km || 0);
   const [fuel, setFuel] = useState(() => editingVehicle.fuelLevel || '1/2');
   const [mechanic, setMechanic] = useState(
@@ -178,10 +183,29 @@ function NewOrderModalContent({
     };
 
     try {
+      const displayFallback = brand.trim();
+      const vehiclePayload = selectedBrand
+        ? {
+            plate: plate.trim(),
+            brand: selectedBrand,
+            model: selectedModel,
+            cylinder: selectedCylinder,
+            km: parseInt(km) || 0,
+            fuelLevel: fuel
+          }
+        : {
+            plate: plate.trim(),
+            brand: displayFallback,
+            model: '',
+            cylinder: selectedCylinder || '',
+            km: parseInt(km) || 0,
+            fuelLevel: fuel
+          };
+
       // Single atomic save in MySQL via backend API
       const saved = await saveFullOrder(
         { name: clientName.trim(), phone: phone.trim(), document: doc.trim() },
-        { plate: plate.trim(), brand: brand.trim(), km: parseInt(km) || 0, fuelLevel: fuel },
+        vehiclePayload,
         orderData
       );
 
@@ -268,22 +292,58 @@ function NewOrderModalContent({
                     className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm font-bold uppercase focus:outline-none focus:border-brand-500"
                     placeholder="ABC-12D"
                     value={plate}
-                    onChange={(e) => setPlate(e.target.value.toUpperCase())}
+                    onChange={(e) => {
+                      const nextPlate = e.target.value.toUpperCase();
+                      setPlate(nextPlate);
+                      if (!editingOrderId && nextPlate.trim().length >= 5) {
+                        const existingV = (vehicles || []).find(
+                          (v) => v?.plate?.toUpperCase() === nextPlate.trim()
+                        );
+                        if (existingV) {
+                          const c = getClientById(existingV.clientId);
+                          if (c) {
+                            if (!clientName) setClientName(c.name || '');
+                            if (!doc) setDoc(c.document || '');
+                            if (!phone) setPhone(c.phone || '');
+                          }
+                          setSelectedBrand(existingV.brand || '');
+                          setSelectedModel(existingV.model || '');
+                          setSelectedCylinder(existingV.cylinder || '');
+                          setBrand(`${existingV.brand || ''} ${existingV.model || ''}`.trim());
+                          if (existingV.km) setKm(existingV.km);
+                          showToast(`Moto ${nextPlate.trim()} reconocida en el historial`);
+                        }
+                      }
+                    }}
                     required
                   />
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    <i className="fa-solid fa-motorcycle text-brand-500 mr-1.5"></i> Marca y Modelo
+                    <i className="fa-solid fa-motorcycle text-brand-500 mr-1.5"></i> Marca y Modelo (Catálogo)
                   </label>
-                  <input
-                    type="text"
-                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
-                    placeholder="Ej: Yamaha FZ 250"
+                  <MotorcycleModelPicker
                     value={brand}
-                    onChange={(e) => setBrand(e.target.value)}
+                    vehicles={vehicles}
+                    onChangeText={(text) => {
+                      setBrand(text);
+                      setSelectedBrand('');
+                      setSelectedModel('');
+                      setSelectedCylinder('');
+                    }}
+                    onSelect={(item) => {
+                      setSelectedBrand(item.brand);
+                      setSelectedModel(item.model);
+                      setSelectedCylinder(item.cylinder || '');
+                      setBrand(`${item.brand} ${item.model}`.trim());
+                    }}
                     required
                   />
+                  {selectedCylinder && (
+                    <span className="text-[10px] text-brand-400 font-semibold mt-1 inline-block">
+                      <i className="fa-solid fa-gauge-high mr-1"></i> Cilindraje detectado: {selectedCylinder}
+                    </span>
+                  )}
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
