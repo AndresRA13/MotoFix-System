@@ -61,7 +61,7 @@ export default function MechanicModal({ isOpen, onClose, editingMechanicId }) {
       <div className="bg-dark-card border border-dark-border rounded-xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="p-5 px-6 border-b border-dark-border flex items-center justify-between">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <i className={`fa-solid ${editingMechanicId ? 'fa-pen' : 'fa-user-gear'} text-amber-500`}></i>{' '}
+            <i className={`fa-solid ${editingMechanicId ? 'fa-pen' : 'fa-user-gear'} text-brand-500`}></i>{' '}
             {editingMechanicId ? 'Editar Mecánico' : 'Registrar Nuevo Mecánico'}
           </h3>
           <button
@@ -76,11 +76,11 @@ export default function MechanicModal({ isOpen, onClose, editingMechanicId }) {
           <div className="p-6 overflow-y-auto flex-1 flex flex-col gap-4">
             <div>
               <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                <i className="fa-solid fa-user text-amber-500 mr-1.5"></i> Nombre del Mecánico / Técnico
+                <i className="fa-solid fa-user text-brand-500 mr-1.5"></i> Nombre del Mecánico / Técnico
               </label>
               <input
                 type="text"
-                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
                 placeholder="Ej: Pedro Gómez"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -90,11 +90,11 @@ export default function MechanicModal({ isOpen, onClose, editingMechanicId }) {
 
             <div>
               <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                <i className="fa-solid fa-phone text-amber-500 mr-1.5"></i> Teléfono / WhatsApp
+                <i className="fa-solid fa-phone text-brand-500 mr-1.5"></i> Teléfono / WhatsApp
               </label>
               <input
                 type="text"
-                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
                 placeholder="Ej: 312 987 6543"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
@@ -103,11 +103,11 @@ export default function MechanicModal({ isOpen, onClose, editingMechanicId }) {
 
             <div>
               <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                <i className="fa-solid fa-wrench text-amber-500 mr-1.5"></i> Especialidad o Área
+                <i className="fa-solid fa-wrench text-brand-500 mr-1.5"></i> Especialidad o Área
               </label>
               <input
                 type="text"
-                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
                 placeholder="Ej: Motores 4T, Inyección Electrónica, Frenos"
                 value={specialty}
                 onChange={(e) => setSpecialty(e.target.value)}
@@ -116,14 +116,14 @@ export default function MechanicModal({ isOpen, onClose, editingMechanicId }) {
 
             <div>
               <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                <i className="fa-solid fa-percent text-amber-500 mr-1.5"></i> Comisión sobre Mano de Obra (%)
+                <i className="fa-solid fa-percent text-brand-500 mr-1.5"></i> Comisión sobre Mano de Obra (%)
               </label>
               <input
                 type="number"
                 min="0"
                 max="100"
                 step="0.5"
-                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                 value={commissionRate}
                 onChange={(e) => setCommissionRate(e.target.value)}
               />
@@ -140,7 +140,7 @@ export default function MechanicModal({ isOpen, onClose, editingMechanicId }) {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold text-sm shadow-md hover:brightness-110 transition-all cursor-pointer flex items-center gap-2"
+              className="px-5 py-2 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-sm shadow-md hover:brightness-110 transition-all cursor-pointer flex items-center gap-2"
             >
               <i className="fa-solid fa-floppy-disk"></i> Guardar Mecánico
             </button>

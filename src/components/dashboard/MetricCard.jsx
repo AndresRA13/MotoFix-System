@@ -30,7 +30,7 @@ export default function MetricCard({ label, value, subLabel, icon, accent, iconB
 
       <div
         className="w-13 h-13 rounded-xl flex items-center justify-center text-xl shrink-0 relative transition-transform group-hover:scale-110"
-        style={{ backgroundColor: iconBg || 'rgba(245,158,11,0.15)', color: iconColor || '#f59e0b' }}
+        style={{ backgroundColor: iconBg || 'rgba(237,28,43,0.15)', color: iconColor || '#ed1c2b' }}
       >
         <i className={`fa-solid ${icon}`}></i>
       </div>

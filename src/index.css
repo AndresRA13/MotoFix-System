@@ -1,22 +1,50 @@
 @import "tailwindcss";
 
+:root {
+  --nx-bg: #090d16;
+  --nx-card: #111827;
+  --nx-card-hover: #162032;
+  --nx-sidebar: #0d1322;
+  --nx-border: #1f293d;
+  --nx-text: #f3f4f6;
+  color-scheme: dark;
+}
+
+html.light {
+  --nx-bg: #f1f5f9;
+  --nx-card: #ffffff;
+  --nx-card-hover: #f8fafc;
+  --nx-sidebar: #ffffff;
+  --nx-border: #e2e8f0;
+  --nx-text: #0f172a;
+  color-scheme: light;
+}
+
 @theme {
   --font-sans: 'Outfit', 'Plus Jakarta Sans', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
 
-  --color-dark-bg: #090d16;
-  --color-dark-card: #111827;
-  --color-dark-card-hover: #162032;
-  --color-dark-sidebar: #0d1322;
-  --color-dark-border: #1f293d;
+  --color-dark-bg: var(--nx-bg);
+  --color-dark-card: var(--nx-card);
+  --color-dark-card-hover: var(--nx-card-hover);
+  --color-dark-sidebar: var(--nx-sidebar);
+  --color-dark-border: var(--nx-border);
 
-  --color-primary: #f59e0b;
-  --color-primary-hover: #d97706;
-  --color-primary-light: rgba(245, 158, 11, 0.15);
-  --color-primary-glow: rgba(245, 158, 11, 0.35);
+  /* NexStore Primary Red Scale (#ed1c2b) */
+  --color-brand-200: #ffb3b8;
+  --color-brand-300: #ff8089;
+  --color-brand-400: #ff4d5a;
+  --color-brand-500: #ed1c2b;
+  --color-brand-600: #c81422;
+  --color-brand-700: #9f0f1a;
+
+  --color-primary: #ed1c2b;
+  --color-primary-hover: #c81422;
+  --color-primary-light: rgba(237, 28, 43, 0.15);
+  --color-primary-glow: rgba(237, 28, 43, 0.35);
 
   --color-status-recibida: #3b82f6;
   --color-status-diagnostico: #8b5cf6;
-  --color-status-reparacion: #f59e0b;
+  --color-status-reparacion: #ed1c2b;
   --color-status-lista: #10b981;
   --color-status-entregada: #06b6d4;
   --color-status-cancelada: #ef4444;
@@ -30,11 +58,117 @@
 /* Base Body Styles */
 body {
   font-family: var(--font-sans);
-  background-color: #090d16;
-  color: #f3f4f6;
+  background-color: var(--nx-bg);
+  color: var(--nx-text);
   line-height: 1.5;
   min-height: 100vh;
   overflow-x: hidden;
+  transition: background-color 0.2s ease, color 0.2s ease;
+}
+
+/* Light Mode Adaptive Overrides for Dark-first Glass & Text Utilities */
+html.light .text-white:not(.bg-brand-500):not(.from-brand-500):not(.bg-emerald-500):not(.bg-red-500):not(.bg-blue-500):not(.bg-brand-500 *):not(.from-brand-500 *):not(.bg-emerald-500 *):not(.bg-red-500 *):not(.bg-blue-500 *) {
+  color: #0f172a;
+}
+
+html.light .text-gray-100:not(.from-brand-500 *):not(.bg-brand-500 *) {
+  color: #0f172a;
+}
+
+html.light .text-gray-200:not(.from-brand-500 *):not(.bg-brand-500 *) {
+  color: #1e293b;
+}
+
+html.light .text-gray-300:not(.from-brand-500 *):not(.bg-brand-500 *) {
+  color: #334155;
+}
+
+html.light .text-gray-400 {
+  color: #475569;
+}
+
+html.light .text-gray-500 {
+  color: #64748b;
+}
+
+html.light .text-gray-600 {
+  color: #64748b;
+}
+
+html.light .bg-white\/\[0\.02\] {
+  background-color: #f8fafc;
+}
+
+html.light .bg-white\/\[0\.03\] {
+  background-color: #ffffff;
+}
+
+html.light .bg-white\/\[0\.04\] {
+  background-color: #ffffff;
+}
+
+html.light .bg-white\/5 {
+  background-color: #f1f5f9;
+}
+
+html.light .bg-white\/10 {
+  background-color: #e2e8f0;
+}
+
+html.light .bg-black\/20,
+html.light .bg-black\/25,
+html.light .bg-black\/30,
+html.light .bg-black\/40 {
+  background-color: #f8fafc;
+}
+
+html.light .border-white\/5,
+html.light .border-white\/10 {
+  border-color: #e2e8f0;
+}
+
+html.light .hover\:text-white:hover:not(.bg-brand-500):not(.from-brand-500):not(.bg-red-500):not(.hover\:bg-red-500:hover):not(.hover\:bg-brand-500:hover) {
+  color: #0f172a;
+}
+
+html.light .hover\:bg-white\/5:hover,
+html.light .hover\:bg-white\/10:hover,
+html.light .hover\:bg-white\/\[0\.04\]:hover,
+html.light .hover\:bg-white\/\[0\.05\]:hover {
+  background-color: #e2e8f0;
+}
+
+html.light .bg-dark-card {
+  box-shadow: 0 1px 3px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+html.light .text-brand-400,
+html.light .text-brand-500 {
+  color: #dc2626;
+}
+
+html.light .text-emerald-400 {
+  color: #059669;
+}
+
+html.light .text-blue-400 {
+  color: #2563eb;
+}
+
+html.light .text-purple-400 {
+  color: #7c3aed;
+}
+
+html.light .text-orange-400 {
+  color: #ea580c;
+}
+
+html.light .text-cyan-400 {
+  color: #0891b2;
+}
+
+html.light .text-red-400 {
+  color: #dc2626;
 }
 
 @keyframes shimmer {
@@ -52,14 +186,14 @@ body {
   height: 6px;
 }
 ::-webkit-scrollbar-track {
-  background: #090d16;
+  background: var(--nx-bg);
 }
 ::-webkit-scrollbar-thumb {
-  background: #1f293d;
+  background: var(--nx-border);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #f59e0b;
+  background: #ed1c2b;
 }
 
 /* Thermal Print Styles (Media Print only) */

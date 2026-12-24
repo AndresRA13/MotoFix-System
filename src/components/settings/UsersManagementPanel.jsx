@@ -108,13 +108,13 @@ export default function UsersManagementPanel() {
       <div className="mb-5 pb-4 border-b border-dark-border flex items-center justify-between flex-wrap gap-2">
         <div>
           <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <i className="fa-solid fa-users-gear text-amber-500"></i> Gestión de Usuarios y Roles
+            <i className="fa-solid fa-users-gear text-brand-500"></i> Gestión de Usuarios y Roles
           </h3>
           <p className="text-xs text-gray-400 mt-0.5">
             Crea cuentas para recepcionistas/cajeros o mecánicos con permisos limitados.
           </p>
         </div>
-        <span className="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/25 px-3 py-1 rounded-full">
+        <span className="text-xs font-bold text-brand-400 bg-brand-500/10 border border-brand-500/25 px-3 py-1 rounded-full">
           {users.length} usuarios
         </span>
       </div>
@@ -184,7 +184,7 @@ export default function UsersManagementPanel() {
         </div>
         <button
           type="submit"
-          className="py-2 px-4 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold text-xs hover:brightness-110 transition-all cursor-pointer h-[34px]"
+          className="py-2 px-4 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-xs hover:brightness-110 transition-all cursor-pointer h-[34px]"
         >
           <i className="fa-solid fa-user-plus mr-1"></i> Crear Usuario
         </button>
@@ -207,7 +207,7 @@ export default function UsersManagementPanel() {
                 <td className="px-4 py-2.5 font-bold text-white">{u.name}</td>
                 <td className="px-4 py-2.5 text-gray-300">{u.email}</td>
                 <td className="px-4 py-2.5">
-                  <span className="bg-amber-500/15 border border-amber-500/30 text-amber-400 px-2 py-0.5 rounded font-semibold">
+                  <span className="bg-brand-500/15 border border-brand-500/30 text-brand-400 px-2 py-0.5 rounded font-semibold">
                     {ROLE_LABELS[u.role] || u.role}
                   </span>
                 </td>

@@ -94,7 +94,7 @@ export function exportInventoryToCSV(inventory, currency = '$') {
   ]);
 
   const dateStr = new Date().toISOString().slice(0, 10);
-  downloadCSV(`Inventario_MotoFix_${dateStr}.csv`, rows);
+  downloadCSV(`Inventario_NexStore_${dateStr}.csv`, rows);
 }
 
 /**
@@ -109,14 +109,14 @@ export function exportServicesToCSV(services, currency = '$') {
   });
 
   const dateStr = new Date().toISOString().slice(0, 10);
-  downloadCSV(`Tarifario_Servicios_MotoFix_${dateStr}.csv`, rows);
+  downloadCSV(`Tarifario_Servicios_NexStore_${dateStr}.csv`, rows);
 }
 
 /**
  * Exporta el reporte estadístico y financiero del período a Excel/CSV.
  */
 export function exportReportsToCSV({ stats, fromDate, toDate, periodLabel, currency = '$', settings = {}, getClientById, getVehicleById }) {
-  const shopName = settings.name || 'MotoFix Pro';
+  const shopName = settings.name || 'NexStore';
   const label = periodLabel || `${fromDate}_al_${toDate}`;
   const rows = [
     [`REPORTE FINANCIERO Y OPERATIVO - ${shopName.toUpperCase()}`],
@@ -190,7 +190,7 @@ export function exportReportsToCSV({ stats, fromDate, toDate, periodLabel, curre
  * con diseño ejecutivo estilizado para el taller.
  */
 export function printReportPDF({ stats, fromDate, toDate, periodLabel, settings = {}, getClientById, getVehicleById }) {
-  const shopName = settings.name || 'MotoFix Pro';
+  const shopName = settings.name || 'NexStore';
   const nit = settings.nit ? `NIT / RUT: ${settings.nit}` : '';
   const phone = settings.phone ? `Tel: ${settings.phone}` : '';
   const address = settings.address || '';
@@ -266,12 +266,12 @@ export function printReportPDF({ stats, fromDate, toDate, periodLabel, settings 
         @page { size: portrait; margin: 12mm; }
         body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; color: #1f2937; margin: 0; padding: 24px; font-size: 11px; line-height: 1.4; background: #ffffff; }
         h1, h2, h3, h4 { margin: 0; }
-        .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; border-bottom: 3px solid #f59e0b; margin-bottom: 18px; }
+        .header { display: flex; justify-content: space-between; align-items: flex-start; padding-bottom: 14px; border-bottom: 3px solid #ed1c2b; margin-bottom: 18px; }
         .kpi-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-bottom: 18px; }
         .kpi-card { background: #f9fafb; border: 1px solid #e5e7eb; border-radius: 8px; padding: 8px 10px; }
         .kpi-card .label { font-size: 9px; text-transform: uppercase; font-weight: 800; color: #6b7280; margin-bottom: 3px; letter-spacing: 0.5px; }
         .kpi-card .val { font-size: 15px; font-weight: 900; color: #111827; }
-        .kpi-card .val.amber { color: #d97706; }
+        .kpi-card .val.amber { color: #c81422; }
         .kpi-card .val.green { color: #059669; }
         .kpi-card .val.blue { color: #2563eb; }
         .section-title { font-size: 11px; font-weight: 800; color: #111827; margin: 16px 0 6px 0; text-transform: uppercase; letter-spacing: 0.5px; border-bottom: 1px solid #e5e7eb; padding-bottom: 4px; display: flex; justify-content: space-between; }
@@ -384,7 +384,7 @@ export function printReportPDF({ stats, fromDate, toDate, periodLabel, settings 
       </table>
 
       <div class="footer">
-        Documento generado automáticamente por MotoFix Pro • Sistema Integral de Gestión para Talleres
+        Documento generado automáticamente por NexStore • Sistema Integral de Gestión para Talleres
       </div>
 
       <script>
@@ -512,7 +512,7 @@ export function exportAllOrdersToCSV(workOrders, getVehicleById, getClientById) 
     ]);
   });
 
-  downloadCSV(`Todas_Las_Ordenes_MotoFix_${dateStr}.csv`, rows);
+  downloadCSV(`Todas_Las_Ordenes_NexStore_${dateStr}.csv`, rows);
 }
 
 /**
@@ -548,7 +548,7 @@ export function exportClientsToCSV(clients, vehicles) {
     ]);
   });
 
-  downloadCSV(`Directorio_Clientes_MotoFix_${dateStr}.csv`, rows);
+  downloadCSV(`Directorio_Clientes_NexStore_${dateStr}.csv`, rows);
 }
 
 

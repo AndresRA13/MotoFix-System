@@ -20,7 +20,7 @@ export default function VehicleHistoryModal({ isOpen, onClose, vehicleId }) {
       <div className="bg-dark-card border border-dark-border rounded-xl w-full max-w-2xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="p-5 px-6 border-b border-dark-border flex items-center justify-between">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <i className="fa-solid fa-motorcycle text-amber-500"></i> Hoja de Vida - Placa{' '}
+            <i className="fa-solid fa-motorcycle text-brand-500"></i> Hoja de Vida - Placa{' '}
             <PlateBadge plate={vehicle.plate} />
           </h3>
           <button
@@ -44,7 +44,7 @@ export default function VehicleHistoryModal({ isOpen, onClose, vehicleId }) {
             </p>
           </div>
 
-          <h4 className="text-sm font-bold text-amber-500 mb-3">
+          <h4 className="text-sm font-bold text-brand-500 mb-3">
             Historial de Mantenimientos Realizados ({orders.length}):
           </h4>
 
@@ -55,7 +55,7 @@ export default function VehicleHistoryModal({ isOpen, onClose, vehicleId }) {
               {orders.map((o) => (
                 <div
                   key={o.id}
-                  className="bg-white/[0.02] border-l-4 border-amber-500 p-3.5 rounded-r-lg border-y border-r border-dark-border"
+                  className="bg-white/[0.02] border-l-4 border-brand-500 p-3.5 rounded-r-lg border-y border-r border-dark-border"
                 >
                   <div className="flex justify-between items-center mb-1">
                     <strong className="text-white text-sm font-bold">Orden #{o.orderNumber}</strong>
@@ -66,7 +66,7 @@ export default function VehicleHistoryModal({ isOpen, onClose, vehicleId }) {
                   </p>
                   <p className="text-xs text-gray-300">
                     <strong>Mecánico:</strong> {o.mechanicName} |{' '}
-                    <strong className="text-amber-400 font-bold">Total: {formatMoney(o.totalAmount, currency)}</strong>
+                    <strong className="text-brand-400 font-bold">Total: {formatMoney(o.totalAmount, currency)}</strong>
                   </p>
                 </div>
               ))}
@@ -76,7 +76,7 @@ export default function VehicleHistoryModal({ isOpen, onClose, vehicleId }) {
 
         <div className="p-4 px-6 border-t border-dark-border flex items-center justify-end bg-black/20">
           <button
-            className="px-5 py-2 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold text-sm shadow-md hover:brightness-110 transition-all cursor-pointer"
+            className="px-5 py-2 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-sm shadow-md hover:brightness-110 transition-all cursor-pointer"
             onClick={onClose}
           >
             Cerrar

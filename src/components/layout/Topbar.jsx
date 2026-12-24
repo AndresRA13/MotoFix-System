@@ -2,6 +2,7 @@ import React from 'react';
 import { useLocation } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
 import { useModal } from '../../context/ModalContext';
+import { useTheme } from '../../context/ThemeContext';
 import { resolveAssetUrl } from '../../api/client';
 
 const TITLES = {
@@ -51,6 +52,7 @@ export default function Topbar({ onOpenNewOrder, onToggleMenu }) {
   const location = useLocation();
   const { settings } = useData();
   const { openNewOrder } = useModal();
+  const { isLight, toggleTheme } = useTheme();
 
   const currentTab = location.pathname.replace(/^\//, '').split('/')[0] || 'dashboard';
   const titleInfo = TITLES[currentTab] || TITLES.dashboard;
@@ -63,7 +65,7 @@ export default function Topbar({ onOpenNewOrder, onToggleMenu }) {
       <div className="flex items-center gap-2.5 sm:gap-3.5 min-w-0">
         <button
           type="button"
-          className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-500 hover:bg-amber-500 hover:text-black flex items-center justify-center transition-all cursor-pointer shrink-0 active:scale-95 shadow-[0_0_12px_rgba(245,158,11,0.15)]"
+          className="lg:hidden w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-500 hover:bg-brand-500 hover:text-white flex items-center justify-center transition-all cursor-pointer shrink-0 active:scale-95 shadow-[0_0_12px_rgba(237,28,43,0.15)]"
           onClick={onToggleMenu}
           aria-label="Abrir menú de navegación"
         >
@@ -82,10 +84,22 @@ export default function Topbar({ onOpenNewOrder, onToggleMenu }) {
 
       {/* Acciones del Topbar */}
       <div className="flex items-center gap-2 sm:gap-3 shrink-0">
+        {/* Selector de Tema Claro / Oscuro */}
+        <button
+          type="button"
+          onClick={toggleTheme}
+          className="w-9 h-9 sm:w-auto sm:px-3 sm:h-10 rounded-xl bg-white/[0.04] border border-dark-border text-gray-300 hover:text-brand-400 hover:border-brand-500/40 flex items-center justify-center gap-2 text-xs font-semibold transition-all cursor-pointer shrink-0 active:scale-95"
+          title={isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
+          aria-label={isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
+        >
+          <i className={`fa-solid ${isLight ? 'fa-moon' : 'fa-sun text-brand-400'} text-sm`}></i>
+          <span className="hidden md:inline">{isLight ? 'Oscuro' : 'Claro'}</span>
+        </button>
+
         {/* Botón "+ Nueva Orden" - estrictamente en 1 sola línea, nunca se deforma */}
         <button
           type="button"
-          className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 h-9 sm:h-10 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black shadow-[0_0_15px_rgba(245,158,11,0.25)] hover:brightness-110 hover:shadow-[0_0_20px_rgba(245,158,11,0.4)] transition-all cursor-pointer whitespace-nowrap shrink-0 flex-nowrap active:scale-95"
+          className="inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 h-9 sm:h-10 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-[0_0_15px_rgba(237,28,43,0.25)] hover:brightness-110 hover:shadow-[0_0_20px_rgba(237,28,43,0.4)] transition-all cursor-pointer whitespace-nowrap shrink-0 flex-nowrap active:scale-95"
           onClick={handleNewOrder}
           title="Crear Nueva Orden de Trabajo"
         >
@@ -101,16 +115,12 @@ export default function Topbar({ onOpenNewOrder, onToggleMenu }) {
             <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
             <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
           </span>
-          {settings?.logoUrl ? (
-            <img
-              src={resolveAssetUrl(settings.logoUrl)}
-              alt="Logo"
-              className="w-5 h-5 object-contain rounded"
-            />
-          ) : (
-            <i className="fa-solid fa-store text-amber-500 text-xs"></i>
-          )}
-          <span className="max-w-[150px] truncate">{settings?.name || 'MotoFix Pro'}</span>
+          <img
+            src={settings?.logoUrl ? resolveAssetUrl(settings.logoUrl) : '/assets/img/next-store.svg'}
+            alt="Logo"
+            className="w-5 h-5 object-contain rounded"
+          />
+          <span className="max-w-[150px] truncate">{settings?.name || 'NexStore'}</span>
         </div>
       </div>
     </header>

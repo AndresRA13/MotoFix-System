@@ -122,7 +122,7 @@ export default function SettingsView() {
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `motofix_backup_${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `nexstore_backup_${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
     showToast('Copia de seguridad descargada');
@@ -215,21 +215,17 @@ export default function SettingsView() {
         {/* Formulario de Información de Taller */}
         <div className="lg:col-span-2 bg-dark-card border border-dark-border rounded-xl p-4 sm:p-6">
           <h3 className="text-base font-bold text-white flex items-center gap-2 mb-5">
-            <i className="fa-solid fa-store text-amber-500"></i> Información del Taller Mecánico
+            <i className="fa-solid fa-store text-brand-500"></i> Información del Taller Mecánico
           </h3>
 
           {/* Logotipo del Taller */}
           <div className="mb-5 p-4 rounded-xl bg-white/[0.02] border border-dark-border flex flex-col sm:flex-row items-center gap-4">
             <div className="w-20 h-20 rounded-xl bg-black/40 border border-dark-border flex items-center justify-center overflow-hidden shrink-0">
-              {settings?.logoUrl ? (
-                <img
-                  src={resolveAssetUrl(settings.logoUrl)}
-                  alt="Logo del taller"
-                  className="w-full h-full object-contain p-1.5"
-                />
-              ) : (
-                <i className="fa-solid fa-motorcycle text-2xl text-amber-500"></i>
-              )}
+              <img
+                src={settings?.logoUrl ? resolveAssetUrl(settings.logoUrl) : '/assets/img/next-store.svg'}
+                alt="Logo del taller"
+                className="w-full h-full object-contain p-2"
+              />
             </div>
             <div className="flex-1 text-center sm:text-left">
               <h4 className="text-sm font-bold text-white">Logotipo del Taller</h4>
@@ -237,7 +233,7 @@ export default function SettingsView() {
                 Se muestra en el menú lateral, pantalla de inicio, seguimiento de clientes y tickets impresos (PNG/JPG/WEBP).
               </p>
               <div className="flex items-center justify-center sm:justify-start gap-2 mt-2.5 flex-wrap">
-                <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 hover:bg-amber-500 hover:text-black text-xs font-bold transition-all cursor-pointer">
+                <label className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-brand-500/15 border border-brand-500/30 text-brand-400 hover:bg-brand-500 hover:text-white text-xs font-bold transition-all cursor-pointer">
                   <i className="fa-solid fa-upload"></i>
                   {uploadingLogo ? 'Subiendo...' : settings?.logoUrl ? 'Cambiar Logo' : 'Subir Logo'}
                   <input
@@ -265,11 +261,11 @@ export default function SettingsView() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                  <i className="fa-solid fa-shop text-amber-500 mr-1.5"></i> Nombre del Taller
+                  <i className="fa-solid fa-shop text-brand-500 mr-1.5"></i> Nombre del Taller
                 </label>
                 <input
                   type="text"
-                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   required
@@ -277,11 +273,11 @@ export default function SettingsView() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                  <i className="fa-solid fa-id-card text-amber-500 mr-1.5"></i> NIT / RUT
+                  <i className="fa-solid fa-id-card text-brand-500 mr-1.5"></i> NIT / RUT
                 </label>
                 <input
                   type="text"
-                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                   value={nit}
                   onChange={(e) => setNit(e.target.value)}
                   required
@@ -292,11 +288,11 @@ export default function SettingsView() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <div>
                 <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                  <i className="fa-solid fa-phone text-amber-500 mr-1.5"></i> Teléfono / WhatsApp
+                  <i className="fa-solid fa-phone text-brand-500 mr-1.5"></i> Teléfono / WhatsApp
                 </label>
                 <input
                   type="text"
-                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                   value={phone}
                   onChange={(e) => setPhone(e.target.value)}
                   required
@@ -304,11 +300,11 @@ export default function SettingsView() {
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                  <i className="fa-solid fa-coins text-amber-500 mr-1.5"></i> Símbolo de Moneda
+                  <i className="fa-solid fa-coins text-brand-500 mr-1.5"></i> Símbolo de Moneda
                 </label>
                 <input
                   type="text"
-                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                   value={currency}
                   onChange={(e) => setCurrency(e.target.value)}
                   required
@@ -318,11 +314,11 @@ export default function SettingsView() {
 
             <div>
               <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                <i className="fa-solid fa-location-dot text-amber-500 mr-1.5"></i> Dirección
+                <i className="fa-solid fa-location-dot text-brand-500 mr-1.5"></i> Dirección
               </label>
               <input
                 type="text"
-                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 required
@@ -331,10 +327,10 @@ export default function SettingsView() {
 
             <div>
               <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                <i className="fa-solid fa-message text-amber-500 mr-1.5"></i> Pie de Página de Factura / Ticket
+                <i className="fa-solid fa-message text-brand-500 mr-1.5"></i> Pie de Página de Factura / Ticket
               </label>
               <textarea
-                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                 rows="2"
                 value={footer}
                 onChange={(e) => setFooter(e.target.value)}
@@ -343,7 +339,7 @@ export default function SettingsView() {
 
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-2 self-stretch sm:self-start px-5 py-2.5 text-sm font-bold rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black shadow-md hover:brightness-110 transition-all cursor-pointer mt-2 w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 self-stretch sm:self-start px-5 py-2.5 text-sm font-bold rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md hover:brightness-110 transition-all cursor-pointer mt-2 w-full sm:w-auto"
             >
               <i className="fa-solid fa-floppy-disk"></i> Guardar Configuración
             </button>
@@ -354,7 +350,7 @@ export default function SettingsView() {
         <div className="bg-dark-card border border-dark-border rounded-xl p-4 sm:p-6 flex flex-col justify-between">
           <div>
             <h3 className="text-base font-bold text-white flex items-center gap-2 mb-5">
-              <i className="fa-solid fa-database text-amber-500"></i> Copia de Seguridad
+              <i className="fa-solid fa-database text-brand-500"></i> Copia de Seguridad
             </h3>
 
             <div className="flex flex-col gap-3">
@@ -362,11 +358,11 @@ export default function SettingsView() {
                 className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-white/5 border border-dark-border text-gray-200 hover:bg-white/10 hover:border-gray-500 transition-all cursor-pointer"
                 onClick={handleExportBackup}
               >
-                <i className="fa-solid fa-download text-amber-500"></i> Exportar Base de Datos (JSON)
+                <i className="fa-solid fa-download text-brand-500"></i> Exportar Base de Datos (JSON)
               </button>
 
               <label className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-semibold rounded-lg bg-white/5 border border-dark-border text-gray-200 hover:bg-white/10 hover:border-gray-500 transition-all cursor-pointer text-center">
-                <i className="fa-solid fa-upload text-amber-500"></i> Importar Backup JSON
+                <i className="fa-solid fa-upload text-brand-500"></i> Importar Backup JSON
                 <input
                   type="file"
                   accept=".json"
@@ -407,7 +403,7 @@ export default function SettingsView() {
 
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
           {/* Card 1: Inventario */}
-          <div className="bg-white/[0.02] border border-white/5 hover:border-amber-500/30 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all group">
+          <div className="bg-white/[0.02] border border-white/5 hover:border-brand-500/30 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all group">
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2.5">
@@ -434,7 +430,7 @@ export default function SettingsView() {
           </div>
 
           {/* Card 2: Mano de Obra */}
-          <div className="bg-white/[0.02] border border-white/5 hover:border-amber-500/30 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all group">
+          <div className="bg-white/[0.02] border border-white/5 hover:border-brand-500/30 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all group">
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2.5">
@@ -461,11 +457,11 @@ export default function SettingsView() {
           </div>
 
           {/* Card 3: Órdenes de Trabajo */}
-          <div className="bg-white/[0.02] border border-white/5 hover:border-amber-500/30 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all group">
+          <div className="bg-white/[0.02] border border-white/5 hover:border-brand-500/30 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all group">
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-lg bg-amber-500/15 border border-amber-500/30 flex items-center justify-center text-amber-400">
+                  <div className="w-8 h-8 rounded-lg bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-brand-400">
                     <i className="fa-solid fa-wrench text-xs"></i>
                   </div>
                   <h4 className="text-sm font-bold text-white">Todas las Órdenes</h4>
@@ -488,7 +484,7 @@ export default function SettingsView() {
           </div>
 
           {/* Card 4: Ventas Directas */}
-          <div className="bg-white/[0.02] border border-white/5 hover:border-amber-500/30 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all group">
+          <div className="bg-white/[0.02] border border-white/5 hover:border-brand-500/30 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all group">
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2.5">
@@ -515,7 +511,7 @@ export default function SettingsView() {
           </div>
 
           {/* Card 5: Clientes & Motos */}
-          <div className="bg-white/[0.02] border border-white/5 hover:border-amber-500/30 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all group">
+          <div className="bg-white/[0.02] border border-white/5 hover:border-brand-500/30 rounded-xl p-4 flex flex-col justify-between gap-3 transition-all group">
             <div>
               <div className="flex items-center justify-between gap-2 mb-2">
                 <div className="flex items-center gap-2.5">

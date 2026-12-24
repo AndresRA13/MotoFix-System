@@ -7,7 +7,7 @@ import { formatMoney, formatDate } from '../../utils/formatters';
 
 const MOVEMENT_BADGES = {
   entrada_compra: { label: 'Compra', cls: 'bg-emerald-500/15 text-emerald-400 border-emerald-500/30' },
-  salida_orden: { label: 'Salida Orden', cls: 'bg-amber-500/15 text-amber-400 border-amber-500/30' },
+  salida_orden: { label: 'Salida Orden', cls: 'bg-brand-500/15 text-brand-400 border-brand-500/30' },
   salida_venta: { label: 'Venta POS', cls: 'bg-blue-500/15 text-blue-400 border-blue-500/30' },
   devolucion_orden: { label: 'Dev. Orden', cls: 'bg-purple-500/15 text-purple-400 border-purple-500/30' },
   devolucion_venta: { label: 'Dev. Venta', cls: 'bg-purple-500/15 text-purple-400 border-purple-500/30' },
@@ -219,7 +219,7 @@ export default function InventoryView({
             type="button"
             className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
               subTab === 'parts'
-                ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold shadow-md'
+                ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
                 : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
             }`}
             onClick={() => setSubTab('parts')}
@@ -230,7 +230,7 @@ export default function InventoryView({
             type="button"
             className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
               subTab === 'services'
-                ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold shadow-md'
+                ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
                 : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
             }`}
             onClick={() => setSubTab('services')}
@@ -243,7 +243,7 @@ export default function InventoryView({
                 type="button"
                 className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
                   subTab === 'kardex'
-                    ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold shadow-md'
+                    ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
                     : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
                 }`}
                 onClick={() => setSubTab('kardex')}
@@ -254,7 +254,7 @@ export default function InventoryView({
                 type="button"
                 className={`inline-flex items-center justify-center gap-2 px-3.5 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
                   subTab === 'purchases'
-                    ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold shadow-md'
+                    ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
                     : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
                 }`}
                 onClick={() => setSubTab('purchases')}
@@ -270,7 +270,7 @@ export default function InventoryView({
             <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500"></i>
             <input
               type="text"
-              className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+              className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
               placeholder="Buscar código, repuesto o servicio..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -279,7 +279,7 @@ export default function InventoryView({
 
           {canEditCatalog && subTab === 'parts' && (
             <button
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black shadow-[0_0_20px_rgba(245,158,11,0.25)] hover:brightness-110 transition-all cursor-pointer w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-[0_0_20px_rgba(237,28,43,0.25)] hover:brightness-110 transition-all cursor-pointer w-full sm:w-auto"
               onClick={handleAddPart}
             >
               <i className="fa-solid fa-plus"></i> Agregar Repuesto
@@ -287,7 +287,7 @@ export default function InventoryView({
           )}
           {canEditCatalog && subTab === 'services' && (
             <button
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black shadow-[0_0_20px_rgba(245,158,11,0.25)] hover:brightness-110 transition-all cursor-pointer w-full sm:w-auto"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-[0_0_20px_rgba(237,28,43,0.25)] hover:brightness-110 transition-all cursor-pointer w-full sm:w-auto"
               onClick={handleAddService}
             >
               <i className="fa-solid fa-plus"></i> Agregar Tarifario
@@ -328,7 +328,7 @@ export default function InventoryView({
                   return (
                     <tr key={p.id} className="hover:bg-dark-card-hover transition-colors">
                       <td className="px-5 py-4 border-b border-white/[0.03]">
-                        <code className="bg-white/5 px-2 py-0.5 rounded text-amber-400 font-mono text-xs">{p.code}</code>
+                        <code className="bg-white/5 px-2 py-0.5 rounded text-brand-400 font-mono text-xs">{p.code}</code>
                       </td>
                       <td className="px-5 py-4 border-b border-white/[0.03] font-bold text-white">{p.name}</td>
                       <td className="px-5 py-4 border-b border-white/[0.03]">
@@ -340,7 +340,7 @@ export default function InventoryView({
                           {formatMoney(p.costPrice, currency)}
                         </td>
                       )}
-                      <td className="px-5 py-4 border-b border-white/[0.03] font-bold text-amber-500">
+                      <td className="px-5 py-4 border-b border-white/[0.03] font-bold text-brand-500">
                         {formatMoney(p.sellPrice, currency)}
                       </td>
                       <td className="px-5 py-4 border-b border-white/[0.03]">
@@ -417,7 +417,7 @@ export default function InventoryView({
                   <tr key={s.id} className="hover:bg-dark-card-hover transition-colors">
                     <td className="px-5 py-4 border-b border-white/[0.03] font-bold text-white">{s.name}</td>
                     <td className="px-5 py-4 border-b border-white/[0.03] text-gray-400 text-xs">{s.description || 'Sin descripción'}</td>
-                    <td className="px-5 py-4 border-b border-white/[0.03] font-bold text-amber-500">{formatMoney(s.price, currency)}</td>
+                    <td className="px-5 py-4 border-b border-white/[0.03] font-bold text-brand-500">{formatMoney(s.price, currency)}</td>
                     {canEditCatalog && (
                       <td className="px-5 py-4 border-b border-white/[0.03]">
                         <div className="flex items-center gap-1.5">
@@ -525,7 +525,7 @@ export default function InventoryView({
             {/* Registrar Compra a Proveedor */}
             <div className="bg-dark-card border border-dark-border rounded-xl p-5">
               <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-4">
-                <i className="fa-solid fa-cart-flatbed text-amber-500"></i> Registrar Compra / Entrada de Stock
+                <i className="fa-solid fa-cart-flatbed text-brand-500"></i> Registrar Compra / Entrada de Stock
               </h3>
               <form onSubmit={handleSavePurchase} className="space-y-3">
                 <div className="grid grid-cols-2 gap-3">
@@ -596,7 +596,7 @@ export default function InventoryView({
                         type="button"
                         onClick={handleAddPurchaseItem}
                         disabled={!purPartId}
-                        className="px-3 rounded-lg bg-amber-500 text-black font-bold text-xs cursor-pointer disabled:opacity-40"
+                        className="px-3 rounded-lg bg-brand-500 text-white font-bold text-xs cursor-pointer disabled:opacity-40"
                       >
                         +
                       </button>
@@ -610,7 +610,7 @@ export default function InventoryView({
                       <div key={idx} className="flex items-center justify-between text-xs text-gray-200">
                         <span>{it.name} × {it.qty}</span>
                         <div className="flex items-center gap-3">
-                          <span className="font-bold text-amber-400">{formatMoney(it.qty * it.unitCost, currency)}</span>
+                          <span className="font-bold text-brand-400">{formatMoney(it.qty * it.unitCost, currency)}</span>
                           <button
                             type="button"
                             onClick={() => setPurItems((prev) => prev.filter((_, i) => i !== idx))}
@@ -626,7 +626,7 @@ export default function InventoryView({
 
                 <button
                   type="submit"
-                  className="w-full py-2.5 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold text-xs sm:text-sm cursor-pointer"
+                  className="w-full py-2.5 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-xs sm:text-sm cursor-pointer"
                 >
                   Guardar Compra e Ingresar Stock
                 </button>
@@ -636,7 +636,7 @@ export default function InventoryView({
             {/* Proveedores */}
             <div className="bg-dark-card border border-dark-border rounded-xl p-5 space-y-4">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <i className="fa-solid fa-building text-amber-500"></i> Proveedores ({suppliers.length})
+                <i className="fa-solid fa-building text-brand-500"></i> Proveedores ({suppliers.length})
               </h3>
               <form onSubmit={handleCreateSupplier} className="grid grid-cols-2 gap-2.5">
                 <input
@@ -671,7 +671,7 @@ export default function InventoryView({
                   />
                   <button
                     type="submit"
-                    className="px-3 rounded-lg bg-amber-500 text-black font-bold text-xs cursor-pointer"
+                    className="px-3 rounded-lg bg-brand-500 text-white font-bold text-xs cursor-pointer"
                   >
                     Guardar
                   </button>
@@ -725,7 +725,7 @@ export default function InventoryView({
                     purchases.map((pur) => (
                       <tr key={pur.id} className="border-b border-white/5 text-gray-200">
                         <td className="px-4 py-2.5 whitespace-nowrap">{formatDate(pur.purchaseDate)}</td>
-                        <td className="px-4 py-2.5 font-mono text-amber-400">{pur.invoiceNumber || pur.id}</td>
+                        <td className="px-4 py-2.5 font-mono text-brand-400">{pur.invoiceNumber || pur.id}</td>
                         <td className="px-4 py-2.5">{supplierById[pur.supplierId]?.name || 'Proveedor General'}</td>
                         <td className="px-4 py-2.5 text-gray-300">
                           {(pur.items || []).map((i) => `${i.name} (${i.qty})`).join(', ')}
@@ -751,7 +751,7 @@ export default function InventoryView({
               Ajustar Stock — {adjustTarget.name}
             </h3>
             <p className="text-xs text-gray-400">
-              Stock actual: <strong className="text-amber-400">{adjustTarget.stock}</strong>. Usa números positivos para entradas o negativos para mermas/salidas.
+              Stock actual: <strong className="text-brand-400">{adjustTarget.stock}</strong>. Usa números positivos para entradas o negativos para mermas/salidas.
             </p>
             <form onSubmit={handleAdjustStockSubmit} className="space-y-3">
               <div>
@@ -785,7 +785,7 @@ export default function InventoryView({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-amber-500 text-black font-bold text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-brand-500 text-white font-bold text-xs cursor-pointer"
                 >
                   Aplicar Ajuste
                 </button>

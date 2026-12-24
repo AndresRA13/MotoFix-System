@@ -32,7 +32,7 @@ export function formatWhatsAppPhone(phone) {
  * Construye el mensaje según el estado actual de la orden de trabajo.
  */
 export function buildWhatsAppMessage({ order, client, vehicle, settings }) {
-  const shopName = settings?.name || 'MotoFix Pro';
+  const shopName = settings?.name || 'NexStore';
   const clientName = client?.name || 'Estimado(a) Cliente';
   const plate = vehicle?.plate ? vehicle.plate.toUpperCase() : 'Tu motocicleta';
   const moto = vehicle?.brand ? `${vehicle.brand} ${vehicle.model || ''}`.trim() : '';
@@ -123,7 +123,7 @@ export function sendMaintenanceInvitationWhatsApp({ client, vehicles = [], setti
     return false;
   }
 
-  const shopName = settings?.name || 'MotoFix Pro';
+  const shopName = settings?.name || 'NexStore';
   const clientName = client?.name ? client.name.split(' ')[0] : 'amigo(a)';
 
   // Lista de motos del cliente

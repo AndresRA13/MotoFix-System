@@ -170,7 +170,7 @@ export default function PrintContainer({ printJob }) {
 
           <div className="print-footer">
             <p>{settings.invoiceFooter}</p>
-            <p>¡Gracias por su compra en MotoFix Pro!</p>
+            <p>¡Gracias por su compra en NexStore!</p>
           </div>
         </div>
       </div>

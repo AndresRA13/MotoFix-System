@@ -13,7 +13,7 @@ const STATUS_CONFIG = {
   },
   reparacion: {
     label: 'En Reparación',
-    classes: 'bg-amber-500/15 text-amber-400 border-amber-500/30',
+    classes: 'bg-brand-500/15 text-brand-400 border-brand-500/30',
     icon: 'fa-screwdriver-wrench'
   },
   lista: {

@@ -2,8 +2,10 @@ import React, { useState, useEffect, useCallback } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { formatMoney, formatDate, STATUS_MAP } from '../utils/formatters';
 import { API_BASE_URL, resolveAssetUrl } from '../api/client';
+import { useTheme } from '../context/ThemeContext';
 
 export default function PublicTrackingPage() {
+  const { isLight, toggleTheme } = useTheme();
   const [searchParams] = useSearchParams();
   const [plate, setPlate] = useState(searchParams.get('plate') || '');
   const [code, setCode] = useState(searchParams.get('code') || '');
@@ -94,28 +96,26 @@ export default function PublicTrackingPage() {
   const currency = result?.workshop?.currency || '$';
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,#111827_0%,#090d16_100%)] text-gray-100 p-4 sm:p-8">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,var(--nx-card)_0%,var(--nx-bg)_100%)] text-gray-100 p-4 sm:p-8">
       <div className="max-w-3xl mx-auto">
         <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div className="flex items-center gap-3">
-            {result?.workshop?.logoUrl || branding.logoUrl ? (
-              <div className="w-12 h-12 bg-black/40 border border-dark-border rounded-xl flex items-center justify-center overflow-hidden p-1">
-                <img
-                  src={resolveAssetUrl(result?.workshop?.logoUrl || branding.logoUrl)}
-                  alt="Logo taller"
-                  className="w-full h-full object-contain"
-                />
-              </div>
-            ) : (
-              <div className="w-11 h-11 bg-gradient-to-br from-amber-500 to-amber-600 text-black rounded-xl flex items-center justify-center text-xl shadow-lg">
-                <i className="fa-solid fa-motorcycle"></i>
-              </div>
-            )}
+            <div className="w-12 h-12 bg-black/40 border border-dark-border rounded-xl flex items-center justify-center overflow-hidden p-1.5">
+              <img
+                src={
+                  result?.workshop?.logoUrl || branding.logoUrl
+                    ? resolveAssetUrl(result?.workshop?.logoUrl || branding.logoUrl)
+                    : '/assets/img/next-store.svg'
+                }
+                alt="NexStore"
+                className="w-full h-full object-contain"
+              />
+            </div>
             <div>
               <h1 className="text-xl font-black tracking-tight text-white">
                 {result?.workshop?.name || branding.name || (
                   <>
-                    MOTO<span className="text-amber-500">FIX</span> PRO — Seguimiento
+                    NEX<span className="text-[#ed1c2b]">STORE</span> — Seguimiento
                   </>
                 )}
               </h1>
@@ -123,12 +123,22 @@ export default function PublicTrackingPage() {
             </div>
           </div>
 
-          <Link
-            to="/login"
-            className="text-xs font-semibold text-gray-300 hover:text-amber-400 bg-white/5 border border-dark-border px-3.5 py-2 rounded-lg transition-colors"
-          >
-            <i className="fa-solid fa-right-to-bracket mr-1.5"></i> Acceso Personal
-          </Link>
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              className="w-9 h-9 rounded-lg bg-white/5 border border-dark-border text-gray-300 hover:text-brand-400 flex items-center justify-center cursor-pointer"
+              title={isLight ? 'Cambiar a modo oscuro' : 'Cambiar a modo claro'}
+            >
+              <i className={`fa-solid ${isLight ? 'fa-moon' : 'fa-sun'} text-xs`}></i>
+            </button>
+            <Link
+              to="/login"
+              className="text-xs font-semibold text-gray-300 hover:text-brand-400 bg-white/5 border border-dark-border px-3.5 py-2 rounded-lg transition-colors"
+            >
+              <i className="fa-solid fa-right-to-bracket mr-1.5"></i> Acceso Personal
+            </Link>
+          </div>
         </div>
 
         <form
@@ -139,7 +149,7 @@ export default function PublicTrackingPage() {
             <label className="block text-xs font-semibold text-gray-400 mb-1">Placa de la Moto</label>
             <input
               type="text"
-              className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-sm font-bold uppercase focus:outline-none focus:border-amber-500"
+              className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-sm font-bold uppercase focus:outline-none focus:border-brand-500"
               placeholder="Ej: XYZ-78E"
               value={plate}
               onChange={(e) => setPlate(e.target.value.toUpperCase())}
@@ -150,7 +160,7 @@ export default function PublicTrackingPage() {
             <label className="block text-xs font-semibold text-gray-400 mb-1">Código de Orden</label>
             <input
               type="text"
-              className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-sm font-mono uppercase focus:outline-none focus:border-amber-500"
+              className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-sm font-mono uppercase focus:outline-none focus:border-brand-500"
               placeholder="Ej: MF-1001"
               value={code}
               onChange={(e) => setCode(e.target.value.toUpperCase())}
@@ -161,7 +171,7 @@ export default function PublicTrackingPage() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full py-2.5 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold text-sm hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
+              className="w-full py-2.5 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-sm hover:brightness-110 transition-all cursor-pointer disabled:opacity-50"
             >
               {loading ? 'Buscando...' : 'Consultar Estado'}
             </button>
@@ -178,7 +188,7 @@ export default function PublicTrackingPage() {
           <div className="bg-dark-card border border-dark-border rounded-xl p-5 sm:p-6 space-y-5 animate-in fade-in duration-300">
             <div className="flex items-center justify-between flex-wrap gap-3 pb-4 border-b border-dark-border">
               <div>
-                <span className="text-xs text-amber-500 font-bold uppercase tracking-wider">
+                <span className="text-xs text-brand-500 font-bold uppercase tracking-wider">
                   Orden #{result.order.orderNumber} · Código {result.order.trackingCode}
                 </span>
                 <h2 className="text-lg font-black text-white mt-0.5">
@@ -188,7 +198,7 @@ export default function PublicTrackingPage() {
                   Mecánico asignado: {result.order.mechanicName || 'Taller'} · Ingreso: {formatDate(result.order.entryDate)}
                 </p>
               </div>
-              <div className="px-3.5 py-2 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 text-xs font-black uppercase flex items-center gap-2">
+              <div className="px-3.5 py-2 rounded-xl bg-brand-500/15 border border-brand-500/30 text-brand-400 text-xs font-black uppercase flex items-center gap-2">
                 <i className={`fa-solid ${statusInfo.icon}`}></i>
                 {statusInfo.label}
               </div>
@@ -197,7 +207,7 @@ export default function PublicTrackingPage() {
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div className="bg-white/[0.02] border border-dark-border rounded-lg p-3.5">
                 <span className="text-[11px] text-gray-400 block">Presupuesto Total</span>
-                <strong className="text-lg font-black text-amber-400">
+                <strong className="text-lg font-black text-brand-400">
                   {formatMoney(result.order.totalAmount, currency)}
                 </strong>
               </div>
@@ -233,7 +243,7 @@ export default function PublicTrackingPage() {
                       <tr key={idx} className="border-b border-white/5 text-gray-200">
                         <td className="px-4 py-2">{i.name}</td>
                         <td className="px-4 py-2">{i.qty}</td>
-                        <td className="px-4 py-2 text-right font-bold text-amber-400">
+                        <td className="px-4 py-2 text-right font-bold text-brand-400">
                           {formatMoney(i.qty * i.price, currency)}
                         </td>
                       </tr>

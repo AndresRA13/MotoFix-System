@@ -4,6 +4,7 @@ import StatusBadge from '../common/StatusBadge';
 import { useData } from '../../context/DataContext';
 import { useModal } from '../../context/ModalContext';
 import { useToast } from '../../context/ToastContext';
+import { useTheme } from '../../context/ThemeContext';
 import { formatMoney, formatDate } from '../../utils/formatters';
 import { sendOrderWhatsApp } from '../../utils/whatsapp';
 
@@ -15,6 +16,7 @@ export default function OrdersView({ onOpenNewOrder, onEditOrder, onViewDetail }
 
   const { workOrders, getVehicleById, getClientById, settings, updateOrderStatus } = useData();
   const { showToast } = useToast();
+  const { theme } = useTheme();
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('active_all');
 
@@ -82,7 +84,7 @@ export default function OrdersView({ onOpenNewOrder, onEditOrder, onViewDetail }
           <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500"></i>
           <input
             type="text"
-            className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/20 transition-all placeholder:text-gray-500"
+            className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 transition-all placeholder:text-gray-500"
             placeholder="Buscar por placa, cliente o N° orden..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -91,7 +93,7 @@ export default function OrdersView({ onOpenNewOrder, onEditOrder, onViewDetail }
 
         <div className="flex items-center gap-2.5 flex-wrap w-full sm:w-auto justify-between sm:justify-end">
           <select
-            className="bg-dark-card border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 transition-all cursor-pointer flex-1 sm:flex-none"
+            className="bg-dark-card border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 transition-all cursor-pointer flex-1 sm:flex-none"
             value={statusFilter}
             onChange={(e) => setStatusFilter(e.target.value)}
           >
@@ -103,7 +105,7 @@ export default function OrdersView({ onOpenNewOrder, onEditOrder, onViewDetail }
           </select>
 
           <button
-            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black shadow-[0_0_20px_rgba(245,158,11,0.25)] hover:brightness-110 hover:shadow-[0_0_25px_rgba(245,158,11,0.4)] transition-all cursor-pointer shrink-0"
+            className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-[0_0_20px_rgba(237,28,43,0.25)] hover:brightness-110 hover:shadow-[0_0_25px_rgba(237,28,43,0.4)] transition-all cursor-pointer shrink-0"
             onClick={handleOpenNewOrder}
           >
             <i className="fa-solid fa-plus"></i> Nueva Orden
@@ -167,7 +169,7 @@ export default function OrdersView({ onOpenNewOrder, onEditOrder, onViewDetail }
                     {/* Orden y Placa integradas */}
                     <td className="px-3.5 py-3 border-b border-white/[0.03]">
                       <div className="flex flex-col sm:flex-row sm:items-center gap-1.5">
-                        <span className="font-mono font-black text-amber-500 text-xs bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded w-fit whitespace-nowrap">
+                        <span className="font-mono font-black text-brand-500 text-xs bg-brand-500/10 border border-brand-500/25 px-2 py-0.5 rounded w-fit whitespace-nowrap">
                           #{o.orderNumber}
                         </span>
                         <PlateBadge plate={vehicle.plate} />
@@ -190,7 +192,7 @@ export default function OrdersView({ onOpenNewOrder, onEditOrder, onViewDetail }
                         {client.name || 'Cliente'}
                       </span>
                       <span className="text-gray-400 text-[11px] flex items-center gap-1 mt-0.5">
-                        <i className="fa-solid fa-phone text-[9px] text-amber-500/70"></i>
+                        <i className="fa-solid fa-phone text-[9px] text-brand-500/70"></i>
                         <span>{client.phone || '-'}</span>
                       </span>
                     </td>
@@ -198,7 +200,7 @@ export default function OrdersView({ onOpenNewOrder, onEditOrder, onViewDetail }
                     {/* Mecánico Asignado */}
                     <td className="px-3.5 py-3 border-b border-white/[0.03]">
                       <div className="flex items-center gap-1.5 text-xs text-gray-300">
-                        <i className="fa-solid fa-user-gear text-amber-500/70 text-[11px] shrink-0"></i>
+                        <i className="fa-solid fa-user-gear text-brand-500/70 text-[11px] shrink-0"></i>
                         <span className="truncate max-w-[110px] xl:max-w-[140px]" title={o.mechanicName || 'Taller'}>
                           {o.mechanicName || 'Taller'}
                         </span>
@@ -214,14 +216,14 @@ export default function OrdersView({ onOpenNewOrder, onEditOrder, onViewDetail }
                             : o.status === 'diagnostico'
                             ? 'bg-purple-500/10 border-purple-500/30 text-purple-400'
                             : o.status === 'reparacion'
-                            ? 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                            ? 'bg-brand-500/10 border-brand-500/30 text-brand-400'
                             : o.status === 'lista'
                             ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                             : 'bg-dark-bg border-dark-border text-gray-300'
                         }`}
                         value={o.status}
                         onChange={(e) => handleStatusChange(o.id, e.target.value, o.orderNumber)}
-                        style={{ colorScheme: 'dark' }}
+                        style={{ colorScheme: theme }}
                       >
                         {STATUS_OPTIONS.map((s) => (
                           <option key={s.value} value={s.value} className="bg-dark-card text-white">
@@ -241,7 +243,7 @@ export default function OrdersView({ onOpenNewOrder, onEditOrder, onViewDetail }
 
                     {/* Total Estimado */}
                     <td className="px-3.5 py-3 border-b border-white/[0.03] text-right whitespace-nowrap">
-                      <span className="font-black text-amber-400 text-xs sm:text-sm">
+                      <span className="font-black text-brand-400 text-xs sm:text-sm">
                         {formatMoney(o.totalAmount, currency)}
                       </span>
                     </td>
@@ -273,7 +275,7 @@ export default function OrdersView({ onOpenNewOrder, onEditOrder, onViewDetail }
 
                         {/* Botón Editar */}
                         <button
-                          className="w-7.5 h-7.5 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black hover:brightness-110 transition-all flex items-center justify-center cursor-pointer shrink-0"
+                          className="w-7.5 h-7.5 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white hover:brightness-110 transition-all flex items-center justify-center cursor-pointer shrink-0"
                           onClick={() => handleEditOrder(o.id)}
                           title="Editar Orden"
                         >

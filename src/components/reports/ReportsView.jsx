@@ -1,6 +1,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
+import { useTheme } from '../../context/ThemeContext';
 import { formatMoney, formatDate } from '../../utils/formatters';
 import { exportReportsToCSV, printReportPDF } from '../../utils/exporter';
 
@@ -78,7 +79,7 @@ function SectionHeader({ icon, iconColor, title, count }) {
 /* ─── Ranking bar row ───────────────────────────────────────────────── */
 function RankRow({ rank, name, qty, unit, barColor, max }) {
   const pct = max > 0 ? Math.min(100, (qty / max) * 100) : 0;
-  const medal = rank === 1 ? 'bg-amber-400 text-black' : rank === 2 ? 'bg-gray-400 text-black' : rank === 3 ? 'bg-amber-700 text-white' : 'bg-white/10 text-gray-500';
+  const medal = rank === 1 ? 'bg-brand-500 text-white' : rank === 2 ? 'bg-gray-400 text-black' : rank === 3 ? 'bg-brand-700 text-white' : 'bg-white/10 text-gray-500';
   return (
     <div className="flex items-center gap-3 py-2">
       <span className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black shrink-0 ${medal}`}>{rank}</span>
@@ -109,6 +110,7 @@ const payIcon = (m = '') => {
 export default function ReportsView() {
   const { workOrders, sales, getClientById, getVehicleById, getFinancialReport, settings } = useData();
   const { showToast } = useToast();
+  const { theme } = useTheme();
   const currency = settings?.currency || '$';
 
   const todayStr = toInput(new Date());
@@ -269,7 +271,7 @@ export default function ReportsView() {
                 onClick={handlePrint}
                 title="Imprimir o Guardar como PDF"
               >
-                <i className="fa-solid fa-print text-xs text-amber-500"></i>
+                <i className="fa-solid fa-print text-xs text-brand-500"></i>
                 <span className="hidden sm:inline">Imprimir / PDF</span>
               </button>
             </div>
@@ -282,7 +284,7 @@ export default function ReportsView() {
                 onClick={() => applyPreset(idx)}
                 className={`flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                   preset === idx
-                    ? 'bg-amber-500 text-black shadow-[0_0_16px_rgba(245,158,11,0.35)]'
+                    ? 'bg-brand-500 text-white shadow-[0_0_16px_rgba(237,28,43,0.35)]'
                     : 'bg-white/5 border border-white/10 text-gray-400 hover:text-white hover:bg-white/10'
                 }`}
               >
@@ -301,12 +303,12 @@ export default function ReportsView() {
           ].map(({ label, field, value, min, max }) => (
             <div key={field} className="flex-1">
               <label className="block text-[11px] font-bold text-gray-500 uppercase tracking-wider mb-2">
-                <i className="fa-solid fa-calendar-day text-amber-500/70 mr-1.5"></i>{label}
+                <i className="fa-solid fa-calendar-day text-brand-500/70 mr-1.5"></i>{label}
               </label>
               <input
                 type="date"
-                className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 focus:ring-1 focus:ring-amber-500/30 transition-all cursor-pointer"
-                style={{ colorScheme: 'dark' }}
+                className="w-full bg-white/[0.03] border border-white/10 rounded-xl px-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 focus:ring-1 focus:ring-brand-500/30 transition-all cursor-pointer"
+                style={{ colorScheme: theme }}
                 value={value}
                 min={min}
                 max={max}
@@ -320,8 +322,8 @@ export default function ReportsView() {
       {/* ── KPI Row 1 ── */}
       <div className="grid grid-cols-2 xl:grid-cols-4 gap-3 sm:gap-4">
         <StatCard label="Ingresos Totales" value={formatMoney(stats.totalRevenue, currency)}
-          sub={`${totalTx} transacciones`} color="text-amber-400"
-          bg="bg-dark-card border border-amber-500/20" icon="fa-sack-dollar" />
+          sub={`${totalTx} transacciones`} color="text-brand-400"
+          bg="bg-dark-card border border-brand-500/20" icon="fa-sack-dollar" />
         <StatCard label="Órdenes Taller" value={formatMoney(stats.orderRevenue, currency)}
           sub={`${stats.periodOrders.length} órdenes cobradas`} color="text-emerald-400"
           bg="bg-dark-card border border-emerald-500/20" icon="fa-wrench" />
@@ -391,7 +393,7 @@ export default function ReportsView() {
       {/* ── Orders table ── */}
       {stats.periodOrders.length > 0 && (
         <div className="bg-dark-card border border-dark-border rounded-2xl overflow-hidden">
-          <SectionHeader icon="fa-list-check" iconColor="text-amber-400"
+          <SectionHeader icon="fa-list-check" iconColor="text-brand-400"
             title="Órdenes Cobradas en el Período" count={stats.periodOrders.length} />
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[600px]">
@@ -412,7 +414,7 @@ export default function ReportsView() {
                       <td className="px-4 py-3.5 text-gray-400">{formatDate(o.deliveryDate || o.entryDate)}</td>
                       <td className="px-4 py-3.5 text-gray-200 font-medium">{c.name || '—'}</td>
                       <td className="px-4 py-3.5">
-                        <span className="inline-block bg-amber-500/10 border border-amber-500/25 text-amber-400 font-bold px-2 py-0.5 rounded-lg text-[11px]">
+                        <span className="inline-block bg-brand-500/10 border border-brand-500/25 text-brand-400 font-bold px-2 py-0.5 rounded-lg text-[11px]">
                           {v.plate || '—'}
                         </span>
                       </td>
@@ -423,15 +425,15 @@ export default function ReportsView() {
                           {o.paymentMethod || 'Efectivo'}
                         </span>
                       </td>
-                      <td className="px-4 py-3.5 font-black text-amber-400">{formatMoney(o.totalAmount, currency)}</td>
+                      <td className="px-4 py-3.5 font-black text-brand-400">{formatMoney(o.totalAmount, currency)}</td>
                     </tr>
                   );
                 })}
               </tbody>
               <tfoot>
-                <tr className="bg-amber-500/5 border-t border-amber-500/20">
+                <tr className="bg-brand-500/5 border-t border-brand-500/20">
                   <td colSpan="6" className="px-4 py-3 text-xs font-black text-gray-400 uppercase tracking-widest">Total del Período</td>
-                  <td className="px-4 py-3 text-sm font-black text-amber-400">{formatMoney(stats.orderRevenue, currency)}</td>
+                  <td className="px-4 py-3 text-sm font-black text-brand-400">{formatMoney(stats.orderRevenue, currency)}</td>
                 </tr>
               </tfoot>
             </table>
@@ -544,7 +546,7 @@ export default function ReportsView() {
                         <td className="px-4 py-3 font-bold text-white">{m.mechanicName}</td>
                         <td className="px-4 py-3 text-center">{m.ordersCount}</td>
                         <td className="px-4 py-3 text-right">{formatMoney(m.laborRevenue, currency)}</td>
-                        <td className="px-4 py-3 text-center text-amber-400 font-bold">{m.commissionRate}%</td>
+                        <td className="px-4 py-3 text-center text-brand-400 font-bold">{m.commissionRate}%</td>
                         <td className="px-4 py-3 text-right font-black text-emerald-400">
                           {formatMoney(m.commissionAmount, currency)}
                         </td>

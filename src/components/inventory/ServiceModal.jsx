@@ -57,7 +57,7 @@ export default function ServiceModal({ isOpen, onClose, editingServiceId }) {
       <div className="bg-dark-card border border-dark-border rounded-xl w-full max-w-lg max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="p-5 px-6 border-b border-dark-border flex items-center justify-between">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <i className="fa-solid fa-hand-holding-hand text-amber-500"></i> Tarifario de Mano de Obra
+            <i className="fa-solid fa-hand-holding-hand text-brand-500"></i> Tarifario de Mano de Obra
           </h3>
           <button
             className="text-gray-400 hover:text-white p-1 rounded transition-colors cursor-pointer"
@@ -73,7 +73,7 @@ export default function ServiceModal({ isOpen, onClose, editingServiceId }) {
               <label className="block text-xs font-semibold text-gray-300 mb-1.5">Nombre del Servicio</label>
               <input
                 type="text"
-                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
                 placeholder="Ej: Sincronización de Carburador"
                 value={name}
                 onChange={(e) => setName(e.target.value)}
@@ -84,7 +84,7 @@ export default function ServiceModal({ isOpen, onClose, editingServiceId }) {
             <div>
               <label className="block text-xs font-semibold text-gray-300 mb-1.5">Descripción de Trabajos Incluidos</label>
               <textarea
-                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
                 rows="2"
                 placeholder="Detalles de la mano de obra..."
                 value={description}
@@ -96,7 +96,7 @@ export default function ServiceModal({ isOpen, onClose, editingServiceId }) {
               <label className="block text-xs font-semibold text-gray-300 mb-1.5">Precio Tarifa Estándar ($)</label>
               <input
                 type="number"
-                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
                 placeholder="30000"
                 value={price}
                 onChange={(e) => setPrice(e.target.value)}
@@ -115,7 +115,7 @@ export default function ServiceModal({ isOpen, onClose, editingServiceId }) {
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold text-sm shadow-md hover:brightness-110 transition-all cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-sm shadow-md hover:brightness-110 transition-all cursor-pointer"
             >
               Guardar Servicio
             </button>

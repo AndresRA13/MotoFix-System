@@ -9,7 +9,7 @@ export default function ProtectedRoute({ allowedRoles }) {
   if (loading) {
     return (
       <MotoFixLoader
-        message="Iniciando MotoFix Pro..."
+        message="Iniciando NexStore..."
         subMessage="Validando credenciales y preparando el taller"
       />
     );

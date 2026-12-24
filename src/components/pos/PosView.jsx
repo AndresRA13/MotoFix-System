@@ -173,7 +173,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
           type="button"
           className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm rounded-lg transition-all cursor-pointer ${
             posMode === 'order'
-              ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold shadow-md'
+              ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
               : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
           }`}
           onClick={() => {
@@ -187,7 +187,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
           type="button"
           className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm rounded-lg transition-all cursor-pointer ${
             posMode === 'direct'
-              ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold shadow-md'
+              ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
               : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
           }`}
           onClick={() => {
@@ -205,15 +205,15 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
           {posMode === 'order' ? (
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2 mb-4">
-                <i className="fa-solid fa-cash-register text-amber-500"></i> Seleccionar Orden a Cobrar
+                <i className="fa-solid fa-cash-register text-brand-500"></i> Seleccionar Orden a Cobrar
               </h3>
 
               <div className="mb-4">
                 <label className="block text-xs font-semibold text-gray-400 mb-2">
-                  <i className="fa-solid fa-wrench text-amber-500 mr-1.5"></i> Orden de Trabajo Lista
+                  <i className="fa-solid fa-wrench text-brand-500 mr-1.5"></i> Orden de Trabajo Lista
                 </label>
                 <select
-                  className="w-full bg-dark-bg border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 transition-all cursor-pointer"
+                  className="w-full bg-dark-bg border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 transition-all cursor-pointer"
                   value={selectedOrderId}
                   onChange={(e) => setSelectedOrderId(e.target.value)}
                 >
@@ -240,7 +240,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                     const c = getClientById(selectedOrder.clientId) || {};
                     return (
                       <>
-                        <h4 className="text-amber-500 font-bold text-sm">
+                        <h4 className="text-brand-500 font-bold text-sm">
                           Orden #{selectedOrder.orderNumber} - Placa: {v.plate || 'N/A'}
                         </h4>
                         <p className="text-gray-400 text-xs mt-0.5">
@@ -288,16 +288,16 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
           ) : (
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2 mb-4">
-                <i className="fa-solid fa-cart-shopping text-amber-500"></i> Venta Directa de Repuestos
+                <i className="fa-solid fa-cart-shopping text-brand-500"></i> Venta Directa de Repuestos
               </h3>
 
               <div className="mb-4">
                 <label className="block text-xs font-semibold text-gray-400 mb-1.5">
-                  <i className="fa-solid fa-user text-amber-500 mr-1.5"></i> Cliente (Opcional)
+                  <i className="fa-solid fa-user text-brand-500 mr-1.5"></i> Cliente (Opcional)
                 </label>
                 <input
                   type="text"
-                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
                   placeholder="Cliente Mostrador / Venta directa"
                   value={directClientName}
                   onChange={(e) => setDirectClientName(e.target.value)}
@@ -306,7 +306,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
 
               <div className="mb-4">
                 <label className="block text-xs font-semibold text-gray-400 mb-1.5">
-                  <i className="fa-solid fa-magnifying-glass text-amber-500 mr-1.5"></i>
+                  <i className="fa-solid fa-magnifying-glass text-brand-500 mr-1.5"></i>
                   Buscar Repuesto en Stock
                 </label>
 
@@ -314,7 +314,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                 <div className="relative mb-2">
                   <input
                     type="text"
-                    className="w-full bg-white/[0.04] border border-dark-border rounded-xl pl-4 pr-9 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 placeholder:text-gray-600 transition-all"
+                    className="w-full bg-white/[0.04] border border-dark-border rounded-xl pl-4 pr-9 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 placeholder:text-gray-600 transition-all"
                     placeholder="Escribe o escanea código de barras del repuesto..."
                     value={partSearch}
                     onChange={(e) => { setPartSearch(e.target.value); setSelectedPartId(''); }}
@@ -358,7 +358,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                 {/* Results */}
                 {partSearch.trim().length === 0 ? (
                   <div className="flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white/[0.02] border border-dashed border-white/10 text-gray-600 text-xs">
-                    <i className="fa-solid fa-wand-magic-sparkles text-amber-500/40 text-sm"></i>
+                    <i className="fa-solid fa-wand-magic-sparkles text-brand-500/40 text-sm"></i>
                     Escribe para buscar entre los repuestos en stock
                   </div>
                 ) : (() => {
@@ -380,7 +380,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                   const slice = matched.slice(0, MAX);
                   return (
                     <>
-                      <div className="rounded-xl border border-white/10 bg-[#1a1a1a] overflow-hidden shadow-xl max-h-48 overflow-y-auto">
+                      <div className="rounded-xl border border-white/10 bg-dark-card overflow-hidden shadow-xl max-h-48 overflow-y-auto">
                         <div className="px-3 py-1.5 bg-white/[0.03] border-b border-white/5 sticky top-0">
                           <span className="text-[10px] font-bold uppercase tracking-widest text-blue-400/80">📦 Repuestos disponibles</span>
                         </div>
@@ -388,7 +388,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                           <button
                             key={p.id}
                             type="button"
-                            className={`w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-amber-500/10 transition-colors cursor-pointer border-b border-white/[0.03] ${selectedPartId === p.id ? 'bg-amber-500/15 border-l-2 border-l-amber-500' : ''} ${p.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
+                            className={`w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-brand-500/10 transition-colors cursor-pointer border-b border-white/[0.03] ${selectedPartId === p.id ? 'bg-brand-500/15 border-l-2 border-l-brand-500' : ''} ${p.stock === 0 ? 'opacity-50 cursor-not-allowed' : ''}`}
                             onClick={() => p.stock > 0 && setSelectedPartId(p.id)}
                             disabled={p.stock === 0}
                           >
@@ -401,7 +401,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                                 </span>
                               </span>
                             </div>
-                            <span className="text-xs font-bold text-amber-400 shrink-0">{formatMoney(p.sellPrice, currency)}</span>
+                            <span className="text-xs font-bold text-brand-400 shrink-0">{formatMoney(p.sellPrice, currency)}</span>
                           </button>
                         ))}
                         {matched.length > MAX && (
@@ -415,9 +415,9 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                       {selectedPartId && (() => {
                         const sel = inventory.find((p) => p.id === selectedPartId);
                         return sel ? (
-                          <div className="mt-2 flex items-center justify-between px-3 py-2 rounded-lg bg-amber-500/10 border border-amber-500/30 text-xs">
-                            <span className="text-amber-300 font-semibold truncate pr-2">✅ {sel.name}</span>
-                            <span className="text-amber-400 font-bold shrink-0">{formatMoney(sel.sellPrice, currency)}</span>
+                          <div className="mt-2 flex items-center justify-between px-3 py-2 rounded-lg bg-brand-500/10 border border-brand-500/30 text-xs">
+                            <span className="text-brand-300 font-semibold truncate pr-2">✅ {sel.name}</span>
+                            <span className="text-brand-400 font-bold shrink-0">{formatMoney(sel.sellPrice, currency)}</span>
                           </div>
                         ) : null;
                       })()}
@@ -432,7 +432,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                   <label className="block text-xs font-semibold text-gray-400 mb-1.5">Cantidad</label>
                   <input
                     type="number"
-                    className="w-full bg-white/[0.03] border border-dark-border rounded-xl px-3 py-2.5 text-gray-100 text-sm text-center focus:outline-none focus:border-amber-500 transition-all"
+                    className="w-full bg-white/[0.03] border border-dark-border rounded-xl px-3 py-2.5 text-gray-100 text-sm text-center focus:outline-none focus:border-brand-500 transition-all"
                     value={partQty}
                     min="1"
                     onChange={(e) => setPartQty(Math.max(1, parseInt(e.target.value) || 1))}
@@ -440,7 +440,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                 </div>
                 <button
                   type="button"
-                  className="flex-1 h-10 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold text-sm hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
+                  className="flex-1 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-sm hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
                   onClick={handleAddPartToCart}
                   disabled={!selectedPartId}
                 >
@@ -470,7 +470,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                         <tr key={idx} className="border-b border-white/5 text-gray-200">
                           <td className="py-2 font-medium">{item.name}</td>
                           <td className="py-2">{item.qty}</td>
-                          <td className="py-2 text-right font-bold text-amber-500">
+                          <td className="py-2 text-right font-bold text-brand-500">
                             {formatMoney(item.qty * item.price, currency)}
                           </td>
                           <td className="py-2 text-center">
@@ -495,21 +495,21 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
         {/* PANEL DERECHO */}
         <div className="bg-dark-card border border-dark-border rounded-xl p-4 sm:p-6">
           <h3 className="text-base font-bold text-white flex items-center gap-2 mb-4">
-            <i className="fa-solid fa-receipt text-amber-500"></i> Detalle de Cobro
+            <i className="fa-solid fa-receipt text-brand-500"></i> Detalle de Cobro
           </h3>
 
-          <div className="bg-amber-500/15 border border-amber-500/30 rounded-xl p-4 px-5 flex items-center justify-between mb-5 flex-wrap gap-2">
+          <div className="bg-brand-500/15 border border-brand-500/30 rounded-xl p-4 px-5 flex items-center justify-between mb-5 flex-wrap gap-2">
             <span className="text-xs font-bold uppercase tracking-wider text-gray-200">TOTAL A PAGAR:</span>
-            <strong className="text-2xl font-black text-amber-500">{formatMoney(totalAmount, currency)}</strong>
+            <strong className="text-2xl font-black text-brand-500">{formatMoney(totalAmount, currency)}</strong>
           </div>
 
           <div className="flex flex-col gap-4">
             <div>
               <label className="block text-xs font-semibold text-gray-400 mb-1.5">
-                <i className="fa-solid fa-wallet text-amber-500 mr-1.5"></i> Método de Pago
+                <i className="fa-solid fa-wallet text-brand-500 mr-1.5"></i> Método de Pago
               </label>
               <select
-                className="w-full bg-dark-bg border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 cursor-pointer"
+                className="w-full bg-dark-bg border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 cursor-pointer"
                 value={paymentMethod}
                 onChange={(e) => setPaymentMethod(e.target.value)}
               >
@@ -521,11 +521,11 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
 
             <div>
               <label className="block text-xs font-semibold text-gray-400 mb-1.5">
-                <i className="fa-solid fa-money-bill-wave text-amber-500 mr-1.5"></i> Monto Recibido (Efectivo)
+                <i className="fa-solid fa-money-bill-wave text-brand-500 mr-1.5"></i> Monto Recibido (Efectivo)
               </label>
               <input
                 type="number"
-                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+                className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
                 placeholder="Ej: 50000"
                 value={cashReceived}
                 onChange={(e) => setCashReceived(e.target.value)}
@@ -544,7 +544,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
 
             <button
               type="button"
-              className="w-full py-3.5 mt-2 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(245,158,11,0.25)] hover:brightness-110 hover:shadow-[0_0_25px_rgba(245,158,11,0.4)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-center"
+              className="w-full py-3.5 mt-2 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-xs sm:text-sm shadow-[0_0_20px_rgba(237,28,43,0.25)] hover:brightness-110 hover:shadow-[0_0_25px_rgba(237,28,43,0.4)] transition-all cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 text-center"
               disabled={!canProcess}
               onClick={handleProcessPayment}
             >

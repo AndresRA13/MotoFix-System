@@ -203,13 +203,13 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
         <div className="p-5 px-6 border-b border-dark-border flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2.5 flex-wrap">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
-              <i className="fa-solid fa-wrench text-amber-500"></i> Orden #{order.orderNumber}
+              <i className="fa-solid fa-wrench text-brand-500"></i> Orden #{order.orderNumber}
             </h3>
             {order.trackingCode && (
               <button
                 type="button"
                 onClick={handleCopyTrackingLink}
-                className="text-[11px] font-mono font-bold bg-white/5 border border-dark-border text-amber-400 hover:bg-amber-500/15 px-2.5 py-1 rounded-lg cursor-pointer"
+                className="text-[11px] font-mono font-bold bg-white/5 border border-dark-border text-brand-400 hover:bg-brand-500/15 px-2.5 py-1 rounded-lg cursor-pointer"
                 title="Copiar enlace público de seguimiento para el cliente"
               >
                 <i className="fa-solid fa-link mr-1"></i> {order.trackingCode}
@@ -244,7 +244,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
                     ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
                     : order.approvalStatus === 'rechazada'
                     ? 'bg-red-500/10 border-red-500/30 text-red-400'
-                    : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                    : 'bg-brand-500/10 border-brand-500/30 text-brand-400'
                 }`}
               >
                 Cotización: {order.approvalStatus || 'aprobada'}
@@ -254,8 +254,8 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
           </div>
 
           {canManageFinances && order.approvalStatus === 'pendiente' && (
-            <div className="bg-amber-500/10 border border-amber-500/30 rounded-xl p-3.5 flex items-center justify-between flex-wrap gap-3">
-              <span className="text-xs text-amber-200 font-semibold">
+            <div className="bg-brand-500/10 border border-brand-500/30 rounded-xl p-3.5 flex items-center justify-between flex-wrap gap-3">
+              <span className="text-xs text-brand-200 font-semibold">
                 <i className="fa-solid fa-clock mr-1.5"></i> Esta orden está pendiente de aprobación del cliente.
               </span>
               <div className="flex items-center gap-2">
@@ -280,36 +280,36 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm">
             <div className="flex flex-col gap-1.5 text-gray-300">
               <p>
-                <i className="fa-solid fa-user text-amber-500 mr-2"></i>
+                <i className="fa-solid fa-user text-brand-500 mr-2"></i>
                 <strong className="text-gray-400">Cliente:</strong> {client.name || 'N/A'}
               </p>
               <p>
-                <i className="fa-solid fa-phone text-amber-500 mr-2"></i>
+                <i className="fa-solid fa-phone text-brand-500 mr-2"></i>
                 <strong className="text-gray-400">Teléfono:</strong> {client.phone || 'N/A'}
               </p>
               <p>
-                <i className="fa-solid fa-gauge text-amber-500 mr-2"></i>
+                <i className="fa-solid fa-gauge text-brand-500 mr-2"></i>
                 <strong className="text-gray-400">Kilometraje:</strong> {vehicle.km || 0} km
               </p>
             </div>
             <div className="flex flex-col gap-1.5 text-gray-300">
               <p>
-                <i className="fa-solid fa-user-gear text-amber-500 mr-2"></i>
+                <i className="fa-solid fa-user-gear text-brand-500 mr-2"></i>
                 <strong className="text-gray-400">Mecánico:</strong> {order.mechanicName || 'N/A'}
               </p>
               <p>
-                <i className="fa-solid fa-calendar text-amber-500 mr-2"></i>
+                <i className="fa-solid fa-calendar text-brand-500 mr-2"></i>
                 <strong className="text-gray-400">Fecha Ingreso:</strong> {formatDate(order.entryDate)}
               </p>
               <p>
-                <i className="fa-solid fa-shield-halved text-amber-500 mr-2"></i>
+                <i className="fa-solid fa-shield-halved text-brand-500 mr-2"></i>
                 <strong className="text-gray-400">Garantía:</strong> {order.warrantyDays ?? 30} días
               </p>
             </div>
           </div>
 
-          <div className="bg-amber-500/10 border border-amber-500/20 p-3.5 px-4 rounded-lg">
-            <p className="text-xs font-bold text-amber-500 uppercase tracking-wider mb-1">
+          <div className="bg-brand-500/10 border border-brand-500/20 p-3.5 px-4 rounded-lg">
+            <p className="text-xs font-bold text-brand-500 uppercase tracking-wider mb-1">
               OBSERVACIONES / REPORTE:
             </p>
             <p className="text-sm text-gray-200">{order.issueDescription || 'Sin observaciones'}</p>
@@ -342,7 +342,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
                         <td className="px-4 py-2.5 font-medium">{i.name}</td>
                         <td className="px-4 py-2.5">{i.qty}</td>
                         <td className="px-4 py-2.5 text-gray-400">{formatMoney(i.price, currency)}</td>
-                        <td className="px-4 py-2.5 text-right font-bold text-amber-500">
+                        <td className="px-4 py-2.5 text-right font-bold text-brand-500">
                           {formatMoney(i.qty * i.price, currency)}
                         </td>
                       </tr>
@@ -355,9 +355,9 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
 
           {/* Totales y Abonos */}
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-            <div className="bg-amber-500/15 border border-amber-500/30 rounded-xl p-3.5">
+            <div className="bg-brand-500/15 border border-brand-500/30 rounded-xl p-3.5">
               <span className="text-[11px] font-bold uppercase text-gray-300 block">Total Orden</span>
-              <strong className="text-lg font-black text-amber-400">{formatMoney(order.totalAmount, currency)}</strong>
+              <strong className="text-lg font-black text-brand-400">{formatMoney(order.totalAmount, currency)}</strong>
             </div>
             <div className="bg-emerald-500/10 border border-emerald-500/25 rounded-xl p-3.5">
               <span className="text-[11px] font-bold uppercase text-gray-300 block">Abonado</span>
@@ -422,7 +422,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
           <div className="bg-white/[0.02] border border-dark-border rounded-xl p-4 space-y-3">
             <div className="flex items-center justify-between flex-wrap gap-2">
               <h4 className="text-xs font-bold text-gray-300 uppercase tracking-wider">
-                <i className="fa-solid fa-camera text-amber-500 mr-1.5"></i> Evidencia Fotográfica ({order.photos?.length || 0})
+                <i className="fa-solid fa-camera text-brand-500 mr-1.5"></i> Evidencia Fotográfica ({order.photos?.length || 0})
               </h4>
               <div className="flex items-center gap-2 flex-wrap">
                 <select
@@ -441,7 +441,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
                   value={photoCaption}
                   onChange={(e) => setPhotoCaption(e.target.value)}
                 />
-                <label className="px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 hover:bg-amber-500 hover:text-black text-xs font-bold cursor-pointer">
+                <label className="px-3 py-1.5 rounded-lg bg-brand-500/15 border border-brand-500/30 text-brand-400 hover:bg-brand-500 hover:text-white text-xs font-bold cursor-pointer">
                   {uploadingPhoto ? 'Subiendo...' : '+ Subir Foto'}
                   <input
                     type="file"
@@ -485,7 +485,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
                 {order.logs.map((log) => (
                   <div key={log.id} className="flex items-center justify-between text-xs bg-black/25 border border-white/5 rounded-lg px-3 py-2">
                     <span className="text-gray-200">
-                      <strong className="text-amber-400">{log.toStatus}</strong> — {log.note}
+                      <strong className="text-brand-400">{log.toStatus}</strong> — {log.note}
                     </span>
                     <span className="text-gray-500 text-[11px]">{formatDate(log.createdAt)}</span>
                   </div>
@@ -538,14 +538,14 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
           <div className="flex items-center gap-2">
             {order.status === 'entregada' && onPrintOrder && (
               <button
-                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 hover:bg-amber-500 hover:text-black text-xs font-semibold transition-all cursor-pointer"
+                className="inline-flex items-center gap-2 px-3.5 py-2 rounded-lg bg-brand-500/15 border border-brand-500/30 text-brand-400 hover:bg-brand-500 hover:text-white text-xs font-semibold transition-all cursor-pointer"
                 onClick={() => onPrintOrder(order)}
               >
                 <i className="fa-solid fa-print"></i> Imprimir Ticket
               </button>
             )}
             <button
-              className="px-5 py-2 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold text-xs shadow-md hover:brightness-110 transition-all cursor-pointer"
+              className="px-5 py-2 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-xs shadow-md hover:brightness-110 transition-all cursor-pointer"
               onClick={onClose}
             >
               Cerrar

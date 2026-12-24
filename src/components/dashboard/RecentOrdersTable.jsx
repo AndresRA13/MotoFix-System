@@ -73,7 +73,7 @@ export default function RecentOrdersTable({ orders, getVehicleById, getClientByI
                 <td className="px-5 py-4 border-b border-white/[0.03]">
                   <StatusBadge status={o.status} />
                 </td>
-                <td className="px-5 py-4 border-b border-white/[0.03] font-bold text-amber-500">
+                <td className="px-5 py-4 border-b border-white/[0.03] font-bold text-brand-500">
                   {formatMoney(o.totalAmount, currency)}
                 </td>
                 <td className="px-5 py-4 border-b border-white/[0.03]">

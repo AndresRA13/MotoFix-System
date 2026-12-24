@@ -117,7 +117,7 @@ export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectS
             type="button"
             className={`inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
               historyMode === 'orders'
-                ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold shadow-md'
+                ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
                 : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
             }`}
             onClick={() => setHistoryMode('orders')}
@@ -128,7 +128,7 @@ export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectS
             type="button"
             className={`inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
               historyMode === 'direct'
-                ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold shadow-md'
+                ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
                 : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
             }`}
             onClick={() => setHistoryMode('direct')}
@@ -141,7 +141,7 @@ export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectS
           <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500"></i>
           <input
             type="text"
-            className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+            className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
             placeholder="Buscar en historial..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -206,7 +206,7 @@ export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectS
                       {/* Orden y Placa integradas */}
                       <td className="px-3.5 py-3 border-b border-white/[0.03]">
                         <div className="flex flex-col sm:flex-row sm:items-center gap-1.5">
-                          <span className="font-mono font-black text-amber-500 text-xs bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded w-fit whitespace-nowrap">
+                          <span className="font-mono font-black text-brand-500 text-xs bg-brand-500/10 border border-brand-500/25 px-2 py-0.5 rounded w-fit whitespace-nowrap">
                             #{o.orderNumber}
                           </span>
                           <PlateBadge plate={vehicle.plate} />
@@ -229,7 +229,7 @@ export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectS
                           {client.name || 'Cliente'}
                         </span>
                         <span className="text-gray-400 text-[11px] flex items-center gap-1 mt-0.5">
-                          <i className="fa-solid fa-phone text-[9px] text-amber-500/70"></i>
+                          <i className="fa-solid fa-phone text-[9px] text-brand-500/70"></i>
                           <span>{client.phone || '-'}</span>
                         </span>
                       </td>
@@ -387,7 +387,7 @@ export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectS
                       {/* Método de Pago */}
                       <td className="px-3.5 py-3 border-b border-white/[0.03]">
                         <span className="bg-white/5 border border-white/10 text-gray-300 px-2 py-0.5 rounded-lg text-xs font-semibold inline-flex items-center gap-1.5 whitespace-nowrap">
-                          <i className="fa-solid fa-wallet text-amber-500/80 text-[10px]"></i> {s.paymentMethod || 'Efectivo'}
+                          <i className="fa-solid fa-wallet text-brand-500/80 text-[10px]"></i> {s.paymentMethod || 'Efectivo'}
                         </span>
                       </td>
 

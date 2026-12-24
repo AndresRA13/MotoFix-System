@@ -39,7 +39,7 @@ export default function MechanicsView({ onOpenAddMechanic, onOpenEditMechanic })
           <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500"></i>
           <input
             type="text"
-            className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+            className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
             placeholder="Buscar mecánico por nombre o especialidad..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -47,7 +47,7 @@ export default function MechanicsView({ onOpenAddMechanic, onOpenEditMechanic })
         </div>
 
         <button
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black shadow-[0_0_20px_rgba(245,158,11,0.25)] hover:brightness-110 hover:shadow-[0_0_25px_rgba(245,158,11,0.4)] transition-all cursor-pointer w-full sm:w-auto"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm font-bold rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-[0_0_20px_rgba(237,28,43,0.25)] hover:brightness-110 hover:shadow-[0_0_25px_rgba(237,28,43,0.4)] transition-all cursor-pointer w-full sm:w-auto"
           onClick={handleAdd}
         >
           <i className="fa-solid fa-user-plus"></i> Agregar Mecánico
@@ -82,7 +82,7 @@ export default function MechanicsView({ onOpenAddMechanic, onOpenEditMechanic })
                     {m.phone || '-'}
                   </td>
                   <td className="px-5 py-4 border-b border-white/[0.03]">
-                    <span className="bg-amber-500/15 text-amber-400 px-2.5 py-1 rounded text-xs font-semibold inline-flex items-center gap-1.5 border border-amber-500/30">
+                    <span className="bg-brand-500/15 text-brand-400 px-2.5 py-1 rounded text-xs font-semibold inline-flex items-center gap-1.5 border border-brand-500/30">
                       <i className="fa-solid fa-wrench"></i> {m.specialty || 'General'}
                     </span>
                   </td>

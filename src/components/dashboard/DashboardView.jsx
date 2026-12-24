@@ -6,7 +6,7 @@ import RecentOrdersTable from './RecentOrdersTable';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
 import { useModal } from '../../context/ModalContext';
-import { formatMoney, formatDate } from '../../utils/formatters';
+import { formatMoney } from '../../utils/formatters';
 
 export default function DashboardView({ onViewDetail }) {
   const { openOrderDetail } = useModal();
@@ -49,9 +49,9 @@ export default function DashboardView({ onViewDetail }) {
           value={metrics.activeOrdersCount}
           subLabel={`${metrics.readyOrdersCount} lista${metrics.readyOrdersCount !== 1 ? 's' : ''} para entregar`}
           icon="fa-screwdriver-wrench"
-          accent="#f59e0b"
-          iconBg="rgba(245,158,11,0.15)"
-          iconColor="#f59e0b"
+          accent="#ed1c2b"
+          iconBg="rgba(237,28,43,0.15)"
+          iconColor="#ed1c2b"
         />
         {!isMecanico && (
           <>
@@ -132,9 +132,9 @@ export default function DashboardView({ onViewDetail }) {
             value={metrics.topMechanic ? metrics.topMechanic.name.split(' ')[0] : '—'}
             subLabel={metrics.topMechanic ? `${metrics.topMechanic.count} orden${metrics.topMechanic.count !== 1 ? 'es' : ''} entregadas` : 'Sin datos aún'}
             icon="fa-user-gear"
-            accent="#eab308"
-            iconBg="rgba(234,179,8,0.15)"
-            iconColor="#eab308"
+            accent="#ed1c2b"
+            iconBg="rgba(237,28,43,0.15)"
+            iconColor="#ed1c2b"
           />
         </div>
       )}
@@ -145,7 +145,7 @@ export default function DashboardView({ onViewDetail }) {
         {/* Chart */}
         <div className="lg:col-span-1 bg-dark-card border border-dark-border rounded-xl p-5">
           <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-4">
-            <i className="fa-solid fa-chart-bar text-amber-500"></i> Órdenes por Estado
+            <i className="fa-solid fa-chart-bar text-brand-500"></i> Órdenes por Estado
           </h3>
           <StatusChart orders={workOrders} />
         </div>
@@ -161,7 +161,7 @@ export default function DashboardView({ onViewDetail }) {
         {/* Recent Activity */}
         <div className="bg-dark-card border border-dark-border rounded-xl p-5">
           <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-4">
-            <i className="fa-solid fa-bolt text-amber-500"></i> Actividad Reciente
+            <i className="fa-solid fa-bolt text-brand-500"></i> Actividad Reciente
           </h3>
           <div className="space-y-2 overflow-y-auto max-h-64">
             {recentActivity.delivered.length === 0 && recentActivity.directSales.length === 0 && (
@@ -179,7 +179,7 @@ export default function DashboardView({ onViewDetail }) {
                     <p className="text-xs font-semibold text-gray-200 truncate">Orden #{o.orderNumber} · {v.plate || '—'}</p>
                     <p className="text-[10px] text-gray-500 truncate">{c.name || 'Cliente'}</p>
                   </div>
-                  <span className="text-xs font-bold text-amber-400 shrink-0">{formatMoney(o.totalAmount, currency)}</span>
+                  <span className="text-xs font-bold text-brand-400 shrink-0">{formatMoney(o.totalAmount, currency)}</span>
                 </div>
               );
             })}
@@ -192,7 +192,7 @@ export default function DashboardView({ onViewDetail }) {
                   <p className="text-xs font-semibold text-gray-200 truncate">Venta #{s.saleNumber}</p>
                   <p className="text-[10px] text-gray-500 truncate">{s.clientName || 'Mostrador'}</p>
                 </div>
-                <span className="text-xs font-bold text-amber-400 shrink-0">{formatMoney(s.totalAmount, currency)}</span>
+                <span className="text-xs font-bold text-brand-400 shrink-0">{formatMoney(s.totalAmount, currency)}</span>
               </div>
             ))}
           </div>
@@ -202,7 +202,7 @@ export default function DashboardView({ onViewDetail }) {
       {/* ── ROW 4: Active orders table ── */}
       <div>
         <h3 className="text-base font-bold text-white flex items-center gap-2.5 mb-4">
-          <i className="fa-solid fa-motorcycle text-amber-500"></i> Motocicletas en Taller
+          <i className="fa-solid fa-motorcycle text-brand-500"></i> Motocicletas en Taller
           <span className="ml-auto text-xs font-normal text-gray-500">{metrics.activeOrdersCount} activa{metrics.activeOrdersCount !== 1 ? 's' : ''}</span>
         </h3>
         <RecentOrdersTable

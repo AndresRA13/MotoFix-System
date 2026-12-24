@@ -8,9 +8,9 @@ export default function LoginPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-dark-bg flex items-center justify-center text-amber-500 text-lg font-sans gap-3">
+      <div className="min-h-screen bg-dark-bg flex items-center justify-center text-brand-500 text-lg font-sans gap-3">
         <i className="fa-solid fa-circle-notch fa-spin text-2xl"></i>
-        <span>Cargando MotoFix Pro...</span>
+        <span>Cargando NexStore...</span>
       </div>
     );
   }

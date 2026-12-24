@@ -163,7 +163,7 @@ export default function ClientsView({ onOpenVehicleHistory }) {
             type="button"
             className={`px-3.5 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
               viewMode === 'directory'
-                ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold shadow-md'
+                ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
                 : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
             }`}
             onClick={() => setViewMode('directory')}
@@ -174,7 +174,7 @@ export default function ClientsView({ onOpenVehicleHistory }) {
             type="button"
             className={`px-3.5 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
               viewMode === 'reminders'
-                ? 'bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold shadow-md'
+                ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
                 : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
             }`}
             onClick={() => setViewMode('reminders')}
@@ -188,7 +188,7 @@ export default function ClientsView({ onOpenVehicleHistory }) {
             <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500"></i>
             <input
               type="text"
-              className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+              className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
               placeholder="Buscar cliente o placa de moto..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
@@ -199,7 +199,7 @@ export default function ClientsView({ onOpenVehicleHistory }) {
             <button
               type="button"
               onClick={() => openClientModal(null)}
-              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black shadow-md hover:brightness-110 transition-all cursor-pointer"
+              className="inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs sm:text-sm font-bold rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-md hover:brightness-110 transition-all cursor-pointer"
             >
               <i className="fa-solid fa-user-plus"></i> Nuevo Cliente
             </button>
@@ -252,7 +252,7 @@ export default function ClientsView({ onOpenVehicleHistory }) {
 
                       <td className="px-3.5 py-3 border-b border-white/[0.03] whitespace-nowrap">
                         <span className="text-xs text-gray-300 font-medium flex items-center gap-1.5">
-                          <i className="fa-solid fa-phone text-amber-500/70 text-[10px]"></i>
+                          <i className="fa-solid fa-phone text-brand-500/70 text-[10px]"></i>
                           <span>{c.phone || '-'}</span>
                         </span>
                       </td>
@@ -294,7 +294,7 @@ export default function ClientsView({ onOpenVehicleHistory }) {
                               <button
                                 type="button"
                                 onClick={() => openAddVehicleModal(c.id)}
-                                className="px-2.5 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/30 text-amber-400 hover:bg-amber-500 hover:text-black text-xs font-bold cursor-pointer"
+                                className="px-2.5 py-1.5 rounded-lg bg-brand-500/15 border border-brand-500/30 text-brand-400 hover:bg-brand-500 hover:text-white text-xs font-bold cursor-pointer"
                                 title="Vincular moto nueva a este cliente"
                               >
                                 + Moto
@@ -318,7 +318,7 @@ export default function ClientsView({ onOpenVehicleHistory }) {
                               onClick={() => handleOpenHistory(v.id)}
                               title={`Ver hoja de vida de ${v.plate}`}
                             >
-                              <i className="fa-solid fa-book-open text-amber-500 text-[11px]"></i>
+                              <i className="fa-solid fa-book-open text-brand-500 text-[11px]"></i>
                               <span>{v.plate}</span>
                             </button>
                           ))}
@@ -361,7 +361,7 @@ export default function ClientsView({ onOpenVehicleHistory }) {
                       </div>
                     </td>
                     <td className="px-4 py-3 text-gray-200">{client.name || 'N/A'} ({client.phone || '-'})</td>
-                    <td className="px-4 py-3 font-mono text-amber-400">
+                    <td className="px-4 py-3 font-mono text-brand-400">
                       {order.nextServiceKm ? `${order.nextServiceKm.toLocaleString('es-CO')} km` : '-'}
                     </td>
                     <td className="px-4 py-3 text-gray-300">{formatDate(order.nextServiceDate)}</td>
@@ -371,7 +371,7 @@ export default function ClientsView({ onOpenVehicleHistory }) {
                           daysLeft <= 0
                             ? 'bg-red-500/15 text-red-400'
                             : daysLeft <= 15
-                            ? 'bg-amber-500/15 text-amber-400'
+                            ? 'bg-brand-500/15 text-brand-400'
                             : 'bg-emerald-500/15 text-emerald-400'
                         }`}
                       >
@@ -442,7 +442,7 @@ export default function ClientsView({ onOpenVehicleHistory }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-amber-500 text-black font-bold text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-brand-500 text-white font-bold text-xs cursor-pointer"
                 >
                   Guardar Cliente
                 </button>
@@ -524,7 +524,7 @@ export default function ClientsView({ onOpenVehicleHistory }) {
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-amber-500 text-black font-bold text-xs cursor-pointer"
+                  className="px-4 py-2 rounded-lg bg-brand-500 text-white font-bold text-xs cursor-pointer"
                 >
                   Guardar Moto
                 </button>

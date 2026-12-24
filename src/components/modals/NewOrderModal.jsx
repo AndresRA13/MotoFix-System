@@ -221,7 +221,7 @@ export default function NewOrderModal({
       <div className="bg-dark-card border border-dark-border rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
         <div className="p-5 px-6 border-b border-dark-border flex items-center justify-between">
           <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <i className="fa-solid fa-clipboard-list text-amber-500"></i> Recepción de Motocicleta & Órden de Trabajo
+            <i className="fa-solid fa-clipboard-list text-brand-500"></i> Recepción de Motocicleta & Órden de Trabajo
           </h3>
           <button
             className="text-gray-400 hover:text-white p-1 rounded transition-colors cursor-pointer"
@@ -235,18 +235,18 @@ export default function NewOrderModal({
           <div className="p-6 overflow-y-auto flex-1 flex flex-col gap-5">
             {/* Paso 1: Datos Cliente y Moto */}
             <div>
-              <h4 className="text-amber-500 font-bold text-xs uppercase tracking-wider mb-3">
+              <h4 className="text-brand-500 font-bold text-xs uppercase tracking-wider mb-3">
                 1. DATOS DEL CLIENTE Y VEHÍCULO
               </h4>
 
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    <i className="fa-solid fa-id-card text-amber-500 mr-1.5"></i> Cédula / Documento
+                    <i className="fa-solid fa-id-card text-brand-500 mr-1.5"></i> Cédula / Documento
                   </label>
                   <input
                     type="text"
-                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                     placeholder="1020456789"
                     value={doc}
                     onChange={(e) => setDoc(e.target.value)}
@@ -255,11 +255,11 @@ export default function NewOrderModal({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    <i className="fa-solid fa-user text-amber-500 mr-1.5"></i> Nombre Completo
+                    <i className="fa-solid fa-user text-brand-500 mr-1.5"></i> Nombre Completo
                   </label>
                   <input
                     type="text"
-                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                     placeholder="Nombre del cliente"
                     value={clientName}
                     onChange={(e) => setClientName(e.target.value)}
@@ -268,11 +268,11 @@ export default function NewOrderModal({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    <i className="fa-solid fa-phone text-amber-500 mr-1.5"></i> Teléfono Contacto
+                    <i className="fa-solid fa-phone text-brand-500 mr-1.5"></i> Teléfono Contacto
                   </label>
                   <input
                     type="text"
-                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                     placeholder="300 000 0000"
                     value={phone}
                     onChange={(e) => setPhone(e.target.value)}
@@ -284,11 +284,11 @@ export default function NewOrderModal({
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5 mb-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    <i className="fa-solid fa-hashtag text-amber-500 mr-1.5"></i> Placa de Moto
+                    <i className="fa-solid fa-hashtag text-brand-500 mr-1.5"></i> Placa de Moto
                   </label>
                   <input
                     type="text"
-                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm font-bold uppercase focus:outline-none focus:border-amber-500"
+                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm font-bold uppercase focus:outline-none focus:border-brand-500"
                     placeholder="ABC-12D"
                     value={plate}
                     onChange={(e) => setPlate(e.target.value.toUpperCase())}
@@ -297,11 +297,11 @@ export default function NewOrderModal({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    <i className="fa-solid fa-motorcycle text-amber-500 mr-1.5"></i> Marca y Modelo
+                    <i className="fa-solid fa-motorcycle text-brand-500 mr-1.5"></i> Marca y Modelo
                   </label>
                   <input
                     type="text"
-                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                     placeholder="Ej: Yamaha FZ 250"
                     value={brand}
                     onChange={(e) => setBrand(e.target.value)}
@@ -310,11 +310,11 @@ export default function NewOrderModal({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    <i className="fa-solid fa-gauge text-amber-500 mr-1.5"></i> Kilometraje Actual
+                    <i className="fa-solid fa-gauge text-brand-500 mr-1.5"></i> Kilometraje Actual
                   </label>
                   <input
                     type="number"
-                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                     placeholder="Ej: 15400"
                     value={km}
                     onChange={(e) => setKm(e.target.value)}
@@ -326,10 +326,10 @@ export default function NewOrderModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    <i className="fa-solid fa-gas-pump text-amber-500 mr-1.5"></i> Nivel de Gasolina
+                    <i className="fa-solid fa-gas-pump text-brand-500 mr-1.5"></i> Nivel de Gasolina
                   </label>
                   <select
-                    className="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500 cursor-pointer"
+                    className="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-brand-500 cursor-pointer"
                     value={fuel}
                     onChange={(e) => setFuel(e.target.value)}
                   >
@@ -343,11 +343,11 @@ export default function NewOrderModal({
 
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    <i className="fa-solid fa-user-gear text-amber-500 mr-1.5"></i> Mecánico Asignado
+                    <i className="fa-solid fa-user-gear text-brand-500 mr-1.5"></i> Mecánico Asignado
                   </label>
                   <div className="flex gap-2">
                     <select
-                      className="flex-1 bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500 cursor-pointer"
+                      className="flex-1 bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-brand-500 cursor-pointer"
                       value={mechanic}
                       onChange={(e) => setMechanic(e.target.value)}
                     >
@@ -363,7 +363,7 @@ export default function NewOrderModal({
                       onClick={onOpenQuickMechanic}
                       title="Añadir Mecánico Nuevo"
                     >
-                      <i className="fa-solid fa-user-plus text-amber-500"></i>
+                      <i className="fa-solid fa-user-plus text-brand-500"></i>
                     </button>
                   </div>
                 </div>
@@ -372,10 +372,10 @@ export default function NewOrderModal({
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5 mt-3.5">
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    <i className="fa-solid fa-file-signature text-amber-500 mr-1.5"></i> Aprobación de Cotización
+                    <i className="fa-solid fa-file-signature text-brand-500 mr-1.5"></i> Aprobación de Cotización
                   </label>
                   <select
-                    className="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500 cursor-pointer"
+                    className="w-full bg-dark-bg border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-brand-500 cursor-pointer"
                     value={approvalStatus}
                     onChange={(e) => setApprovalStatus(e.target.value)}
                   >
@@ -385,12 +385,12 @@ export default function NewOrderModal({
                 </div>
                 <div>
                   <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                    <i className="fa-solid fa-shield-halved text-amber-500 mr-1.5"></i> Días de Garantía
+                    <i className="fa-solid fa-shield-halved text-brand-500 mr-1.5"></i> Días de Garantía
                   </label>
                   <input
                     type="number"
                     min="0"
-                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500"
+                    className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3 py-2 text-gray-100 text-sm focus:outline-none focus:border-brand-500"
                     value={warrantyDays}
                     onChange={(e) => setWarrantyDays(e.target.value)}
                   />
@@ -400,15 +400,15 @@ export default function NewOrderModal({
 
             {/* Paso 2: Motivo y Checklist */}
             <div className="pt-2 border-t border-dark-border">
-              <h4 className="text-amber-500 font-bold text-xs uppercase tracking-wider mb-3">
+              <h4 className="text-brand-500 font-bold text-xs uppercase tracking-wider mb-3">
                 2. MOTIVO DE INGRESO Y REVISIÓN VISUAL
               </h4>
               <div className="mb-3">
                 <label className="block text-xs font-semibold text-gray-300 mb-1.5">
-                  <i className="fa-solid fa-comment-dots text-amber-500 mr-1.5"></i> Fallas Reportadas / Observaciones del Cliente
+                  <i className="fa-solid fa-comment-dots text-brand-500 mr-1.5"></i> Fallas Reportadas / Observaciones del Cliente
                 </label>
                 <textarea
-                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2 text-gray-100 text-sm focus:outline-none focus:border-amber-500 placeholder:text-gray-500"
+                  className="w-full bg-white/[0.03] border border-dark-border rounded-lg px-3.5 py-2 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
                   rows="2"
                   placeholder="Describa el ruido, fallo o mantenimiento solicitado..."
                   value={issue}
@@ -425,7 +425,7 @@ export default function NewOrderModal({
                   <label className="flex items-center gap-2 bg-white/[0.02] border border-dark-border p-2.5 px-3 rounded-lg text-xs cursor-pointer hover:bg-white/[0.05] transition-colors select-none text-gray-300">
                     <input
                       type="checkbox"
-                      className="accent-amber-500"
+                      className="accent-brand-500"
                       checked={checkCasco}
                       onChange={(e) => setCheckCasco(e.target.checked)}
                     />{' '}
@@ -434,7 +434,7 @@ export default function NewOrderModal({
                   <label className="flex items-center gap-2 bg-white/[0.02] border border-dark-border p-2.5 px-3 rounded-lg text-xs cursor-pointer hover:bg-white/[0.05] transition-colors select-none text-gray-300">
                     <input
                       type="checkbox"
-                      className="accent-amber-500"
+                      className="accent-brand-500"
                       checked={checkEspejos}
                       onChange={(e) => setCheckEspejos(e.target.checked)}
                     />{' '}
@@ -443,7 +443,7 @@ export default function NewOrderModal({
                   <label className="flex items-center gap-2 bg-white/[0.02] border border-dark-border p-2.5 px-3 rounded-lg text-xs cursor-pointer hover:bg-white/[0.05] transition-colors select-none text-gray-300">
                     <input
                       type="checkbox"
-                      className="accent-amber-500"
+                      className="accent-brand-500"
                       checked={checkRayones}
                       onChange={(e) => setCheckRayones(e.target.checked)}
                     />{' '}
@@ -452,7 +452,7 @@ export default function NewOrderModal({
                   <label className="flex items-center gap-2 bg-white/[0.02] border border-dark-border p-2.5 px-3 rounded-lg text-xs cursor-pointer hover:bg-white/[0.05] transition-colors select-none text-gray-300">
                     <input
                       type="checkbox"
-                      className="accent-amber-500"
+                      className="accent-brand-500"
                       checked={checkLuces}
                       onChange={(e) => setCheckLuces(e.target.checked)}
                     />{' '}
@@ -461,7 +461,7 @@ export default function NewOrderModal({
                   <label className="flex items-center gap-2 bg-white/[0.02] border border-dark-border p-2.5 px-3 rounded-lg text-xs cursor-pointer hover:bg-white/[0.05] transition-colors select-none text-gray-300">
                     <input
                       type="checkbox"
-                      className="accent-amber-500"
+                      className="accent-brand-500"
                       checked={checkAceite}
                       onChange={(e) => setCheckAceite(e.target.checked)}
                     />{' '}
@@ -473,7 +473,7 @@ export default function NewOrderModal({
 
             {/* Paso 3: Selección de Repuestos y Mano de Obra */}
             <div className="pt-2 border-t border-dark-border">
-              <h4 className="text-amber-500 font-bold text-xs uppercase tracking-wider mb-3">
+              <h4 className="text-brand-500 font-bold text-xs uppercase tracking-wider mb-3">
                 3. REPUESTOS Y MANO DE OBRA REQUERIDOS
               </h4>
 
@@ -482,13 +482,13 @@ export default function NewOrderModal({
                 {/* Autocomplete search */}
                 <div className="flex-1 relative">
                   <label className="block text-xs font-semibold text-gray-400 mb-1.5">
-                    <i className="fa-solid fa-magnifying-glass text-amber-500 mr-1.5"></i>
+                    <i className="fa-solid fa-magnifying-glass text-brand-500 mr-1.5"></i>
                     Buscar Repuesto o Servicio
                   </label>
                   <div className="relative">
                     <input
                       type="text"
-                      className="w-full bg-white/[0.04] border border-dark-border rounded-xl pl-4 pr-9 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-amber-500 focus:ring-2 focus:ring-amber-500/15 placeholder:text-gray-600 transition-all"
+                      className="w-full bg-white/[0.04] border border-dark-border rounded-xl pl-4 pr-9 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 focus:ring-2 focus:ring-brand-500/15 placeholder:text-gray-600 transition-all"
                       placeholder="Escribe nombre o código..."
                       value={itemSearch}
                       onChange={(e) => { setItemSearch(e.target.value); setSelectedItemKey(''); }}
@@ -510,7 +510,7 @@ export default function NewOrderModal({
                   {/* Results dropdown */}
                   {itemSearch.trim().length === 0 ? (
                     <div className="mt-2 flex items-center gap-2.5 px-4 py-3 rounded-xl bg-white/[0.02] border border-dashed border-white/10 text-gray-600 text-xs">
-                      <i className="fa-solid fa-wand-magic-sparkles text-amber-500/40 text-sm"></i>
+                      <i className="fa-solid fa-wand-magic-sparkles text-brand-500/40 text-sm"></i>
                       Escribe para buscar en inventario y tarifario de servicios
                     </div>
                   ) : (() => {
@@ -535,21 +535,21 @@ export default function NewOrderModal({
                     const partSlice = matchedParts.slice(0, Math.max(0, MAX - svcSlice.length));
 
                     return (
-                      <div className="mt-2 rounded-xl border border-white/10 bg-[#1a1a1a] overflow-hidden shadow-xl max-h-52 overflow-y-auto">
+                      <div className="mt-2 rounded-xl border border-white/10 bg-dark-card overflow-hidden shadow-xl max-h-52 overflow-y-auto">
                         {svcSlice.length > 0 && (
                           <>
                             <div className="px-3 py-1.5 bg-white/[0.03] border-b border-white/5 sticky top-0">
-                              <span className="text-[10px] font-bold uppercase tracking-widest text-amber-500/80">🔧 Servicios</span>
+                              <span className="text-[10px] font-bold uppercase tracking-widest text-brand-500/80">🔧 Servicios</span>
                             </div>
                             {svcSlice.map((s) => (
                               <button
                                 key={s.id}
                                 type="button"
-                                className={`w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-amber-500/10 transition-colors cursor-pointer border-b border-white/[0.03] ${selectedItemKey === `service_${s.id}` ? 'bg-amber-500/15 border-l-2 border-l-amber-500' : ''}`}
+                                className={`w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-brand-500/10 transition-colors cursor-pointer border-b border-white/[0.03] ${selectedItemKey === `service_${s.id}` ? 'bg-brand-500/15 border-l-2 border-l-brand-500' : ''}`}
                                 onClick={() => setSelectedItemKey(`service_${s.id}`)}
                               >
                                 <span className="text-xs text-gray-200 font-medium truncate pr-3">{s.name}</span>
-                                <span className="text-xs font-bold text-amber-400 shrink-0">{formatMoney(s.price, currency)}</span>
+                                <span className="text-xs font-bold text-brand-400 shrink-0">{formatMoney(s.price, currency)}</span>
                               </button>
                             ))}
                           </>
@@ -563,14 +563,14 @@ export default function NewOrderModal({
                               <button
                                 key={p.id}
                                 type="button"
-                                className={`w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-amber-500/10 transition-colors cursor-pointer border-b border-white/[0.03] ${selectedItemKey === `part_${p.id}` ? 'bg-amber-500/15 border-l-2 border-l-amber-500' : ''}`}
+                                className={`w-full flex items-center justify-between px-4 py-2.5 text-left hover:bg-brand-500/10 transition-colors cursor-pointer border-b border-white/[0.03] ${selectedItemKey === `part_${p.id}` ? 'bg-brand-500/15 border-l-2 border-l-brand-500' : ''}`}
                                 onClick={() => setSelectedItemKey(`part_${p.id}`)}
                               >
                                 <div className="flex flex-col min-w-0 pr-3">
                                   <span className="text-xs text-gray-200 font-medium truncate">{p.name}</span>
                                   <span className="text-[10px] text-gray-500">Cód: {p.code} · Stock: <span className={p.stock <= (p.minStock || 0) ? 'text-red-400 font-bold' : 'text-emerald-400'}>{p.stock}</span></span>
                                 </div>
-                                <span className="text-xs font-bold text-amber-400 shrink-0">{formatMoney(p.sellPrice, currency)}</span>
+                                <span className="text-xs font-bold text-brand-400 shrink-0">{formatMoney(p.sellPrice, currency)}</span>
                               </button>
                             ))}
                           </>
@@ -591,7 +591,7 @@ export default function NewOrderModal({
                     <label className="block text-xs font-semibold text-gray-400 mb-1.5">Cantidad</label>
                     <input
                       type="number"
-                      className="w-full bg-white/[0.03] border border-dark-border rounded-xl px-3 py-2.5 text-gray-100 text-sm text-center focus:outline-none focus:border-amber-500 transition-all"
+                      className="w-full bg-white/[0.03] border border-dark-border rounded-xl px-3 py-2.5 text-gray-100 text-sm text-center focus:outline-none focus:border-brand-500 transition-all"
                       value={itemQty}
                       min="1"
                       onChange={(e) => setItemQty(Math.max(1, parseInt(e.target.value) || 1))}
@@ -599,7 +599,7 @@ export default function NewOrderModal({
                   </div>
                   <button
                     type="button"
-                    className="flex-1 sm:flex-none sm:mt-auto h-10 px-4 rounded-xl bg-gradient-to-br from-amber-500 to-amber-600 text-black text-xs font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
+                    className="flex-1 sm:flex-none sm:mt-auto h-10 px-4 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white text-xs font-bold hover:brightness-110 transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
                     onClick={handleAddItem}
                     disabled={!selectedItemKey}
                   >
@@ -640,7 +640,7 @@ export default function NewOrderModal({
                             </td>
                             <td className="py-2">{item.qty}</td>
                             <td className="py-2 text-gray-400">{formatMoney(item.price, currency)}</td>
-                            <td className="py-2 font-bold text-amber-500">
+                            <td className="py-2 font-bold text-brand-500">
                               {formatMoney(subtotal, currency)}
                             </td>
                             <td className="py-2 text-center">
@@ -660,9 +660,9 @@ export default function NewOrderModal({
                 </table>
               </div>
 
-              <div className="bg-amber-500/15 border border-amber-500/30 rounded-xl p-3.5 px-4 flex items-center justify-between mt-3.5">
+              <div className="bg-brand-500/15 border border-brand-500/30 rounded-xl p-3.5 px-4 flex items-center justify-between mt-3.5">
                 <span className="text-xs font-bold uppercase tracking-wider text-gray-200">PRESUPUESTO TOTAL ESTIMADO:</span>
-                <strong className="text-xl font-black text-amber-500">{formatMoney(totalAmount, currency)}</strong>
+                <strong className="text-xl font-black text-brand-500">{formatMoney(totalAmount, currency)}</strong>
               </div>
             </div>
           </div>
@@ -677,7 +677,7 @@ export default function NewOrderModal({
             </button>
             <button
               type="submit"
-              className="px-5 py-2 rounded-lg bg-gradient-to-br from-amber-500 to-amber-600 text-black font-bold text-sm shadow-md hover:brightness-110 transition-all cursor-pointer flex items-center gap-2"
+              className="px-5 py-2 rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-sm shadow-md hover:brightness-110 transition-all cursor-pointer flex items-center gap-2"
             >
               <i className="fa-solid fa-floppy-disk"></i> Guardar Orden de Trabajo
             </button>
