@@ -1,185 +1,213 @@
-# 🏍️ MotoFix Pro — Sistema Full Stack de Gestión para Talleres de Motocicletas
+# 🏍️ NexStore — Frontend Web & PWA (React + Vite + Tailwind CSS v4)
 
-![React](https://img.shields.io/badge/React-19.3-blue?logo=react&style=flat-square)
-![Vite](https://img.shields.io/badge/Vite-8.4-646CFF?logo=vite&style=flat-square)
-![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4-38B2AC?logo=tailwindcss&style=flat-square)
-![Node.js](https://img.shields.io/badge/Node.js-Express_5-339933?logo=nodedotjs&style=flat-square)
-![MySQL](https://img.shields.io/badge/MySQL-Knex_Migrations-4479A1?logo=mysql&style=flat-square)
+![React](https://img.shields.io/badge/React-19.3.1-61DAFB?logo=react&style=flat-square)
+![Vite](https://img.shields.io/badge/Vite-8.4.2-646CFF?logo=vite&style=flat-square)
+![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-v4.3.5-38B2AC?logo=tailwindcss&style=flat-square)
+![React Router](https://img.shields.io/badge/React_Router-v7.18.7-CA4245?logo=reactrouter&style=flat-square)
+![PWA](https://img.shields.io/badge/PWA-Ready-ed1c2b?style=flat-square)
 
-**MotoFix Pro** es una plataforma Full Stack profesional para la administración integral de talleres mecánicos de motocicletas y venta de repuestos.
-
-Construida con **React 19**, **Vite 8**, **Tailwind CSS v4** en el frontend y un backend REST con **Node.js + Express 5 + MySQL (XAMPP en local / Railway en la nube)**, migraciones versionadas con **Knex**, autenticación **JWT**, control de acceso por roles, **Kardex de inventario**, **arqueo de caja**, **comisiones de mecánicos** y **portal público de seguimiento** para clientes.
+**NexStore Frontend** es una aplicación web SPA y **PWA instalable** diseñada a la medida para la operación diaria de talleres mecánicos de motocicletas y almacenes de repuestos. Se comunica vía HTTP/JSON con la API REST en Node.js/MySQL, soporta **modo oscuro/claro**, diseño **mobile-first** con vistas compactas para teléfonos, control de acceso por roles en rutas y componentes, impresión térmica de tickets y portal público de seguimiento para clientes.
 
 ---
 
-## ✨ Funcionalidades y Módulos
+## 1. Arquitectura Técnica del Frontend
 
-### 1. 📊 Dashboard General & KPIs en Vivo (`/dashboard`)
-- **Métricas en tiempo real:** Órdenes activas, listas para entrega, alertas de stock mínimo, ingresos del día (órdenes + mostrador), semana, mes, total histórico y mejor mecánico del mes.
-- **Control por rol:** Los usuarios con rol `mecanico` ven únicamente indicadores operativos (sin cifras financieras ni ingresos).
-- **Gráfica de estados (`StatusChart`)**, monitor de bajo stock y feed de actividad reciente.
+```mermaid
+flowchart TB
+    User["Usuario / Técnico / Cliente"] --> Router["React Router DOM v7 (App.jsx)"]
 
-### 2. 🔧 Órdenes de Trabajo Avanzadas (`/orders`)
-- **Recepción integral:** Cliente (cédula, nombre, teléfono), motocicleta (placa, marca, modelo, kilometraje, combustible) y checklist físico (casco, espejos, rayones, luces, aceite).
-- **Validación automática de stock:** Impide agregar repuestos sin existencias suficientes al crear o editar la orden.
-- **Flujo de cotización y aprobación:** Estados de aprobación (`aprobada` / `pendiente` / `rechazada`) y garantía configurable en días.
-- **Evidencia fotográfica:** Subida de fotos por etapa (`recepcion`, `diagnostico`, `entrega`) con compresión automática en cliente y almacenamiento en disco (`/uploads/orders/...`).
-- **Abonos y pagos parciales:** Registro de anticipos vinculados a la sesión de caja abierta, calculando automáticamente el saldo pendiente.
-- **Bitácora de estados (`work_order_logs`):** Trazabilidad cronológica de cambios de estado, notas y usuario responsable.
-- **Reingreso por garantía:** Generación de orden de garantía vinculada a la orden original (`parent_order_id`).
-- **Notificaciones WhatsApp y código de seguimiento:** Código único (`MF-XXXX`) para compartir con el cliente el enlace directo al portal público.
+    subgraph Public["Módulo Público"]
+        Login["LoginPage (/login + AuthOverlay)"]
+        Track["PublicTrackingPage (/seguimiento)"]
+    end
 
-### 3. 🌐 Portal Público de Seguimiento para Clientes (`/seguimiento`)
-- Ruta pública sin inicio de sesión (`/seguimiento?plate=...&code=...`) accesible también desde la pantalla de login.
-- Muestra estado actual, presupuesto, abonado, saldo pendiente, detalle de repuestos/servicios, fotografías del taller, historial de progreso y datos/logo del taller.
+    subgraph Guard["Control de Acceso y Layout"]
+        PR["ProtectedRoute (JWT + Rol)"]
+        Layout["AppLayout (Sidebar colapsable + Topbar + Modales)"]
+    end
 
-### 4. 💳 Punto de Venta & Cobro POS (`/pos`)
-- **Cobro de órdenes de taller:** Descuenta automáticamente los abonos previos y cobra únicamente el saldo pendiente, descargando el stock de repuestos y registrando el movimiento en el Kardex.
-- **Venta directa de mostrador:** Carrito rápido con búsqueda predictiva y **soporte para lector de código de barras** (`Enter` agrega el repuesto directamente al carrito).
-- **Anulación segura:** Permite anular ventas directas u órdenes cobradas devolviendo automáticamente los repuestos al inventario y registrando la devolución en Kardex.
-- **Impresión de tickets térmicos:** Comprobantes formateados con el **logotipo configurable del taller**.
+    subgraph Contexts["Estado Global (React Contexts)"]
+        AuthCtx["AuthContext (Sesión JWT y permisos)"]
+        DataCtx["DataContext (Bootstrap + CRUD + Métricas)"]
+        ThemeCtx["ThemeContext (Oscuro / Claro en localStorage)"]
+        ModalCtx["ModalContext (Modales globales + Impresión)"]
+        ToastCtx["ToastContext (Notificaciones UI)"]
+    end
 
-### 5. 🏦 Caja, Arqueo de Turnos y Gastos Operativos (`/cash-register`)
-- **Apertura y cierre de caja:** Base inicial en efectivo, conteo físico al cierre y cálculo automático de diferencia (sobrante / faltante).
-- **Desglose por método de pago:** Efectivo, Nequi / Transferencia y Tarjeta.
-- **Gastos operativos / Egresos:** Registro de salidas de dinero por categoría (Insumos, Servicios Públicos, Arriendo, Herramientas, Nómina, etc.) descontadas automáticamente del efectivo esperado en caja.
-- **Historial de turnos y arqueos.**
+    subgraph Views["Módulos Operativos"]
+        Dash["DashboardView + StatusChart (Chart.js)"]
+        Orders["OrdersView + NewOrderModal + OrderDetailModal"]
+        Pos["PosView (Cobro orden / Venta mostrador)"]
+        Cash["CashRegisterView (Apertura, egresos y arqueo)"]
+        Inv["InventoryView (Repuestos, Tarifas, Kardex, Compras)"]
+        Clients["ClientsView + VehicleHistoryModal"]
+        Mech["MechanicsView"]
+        Hist["HistoryView"]
+        Rep["ReportsView (Admin: Utilidad y comisiones)"]
+        Set["SettingsView + UsersManagementPanel (Admin)"]
+    end
 
-### 6. 📦 Inventario, Kardex, Proveedores & Compras (`/inventory`)
-- **Catálogo de repuestos y tarifario de mano de obra:** Códigos de referencia, categorías, stock mínimo, precio costo (visible solo para `admin`) y precio de venta.
-- **Ajustes rápidos de stock:** Entradas o salidas manuales con motivo registrado.
-- **Kardex de movimientos (`inventory_movements`):** Trazabilidad completa de compras, salidas por orden, ventas POS, devoluciones por anulación y ajustes manuales.
-- **Proveedores & Compras:** Registro de proveedores y facturas de compra que incrementan stock, actualizan `cost_price` y escriben en el Kardex dentro de una transacción MySQL.
+    subgraph API["Capa de Comunicación"]
+        Client["api/client.js (fetch + Bearer JWT + resolveAssetUrl)"]
+        Backend["Backend REST API (/api + /uploads)"]
+    end
 
-### 7. 🛵 Clientes, Motos y Recordatorios de Mantenimiento (`/clients`)
-- Creación y edición directa de clientes y vinculación de múltiples motocicletas por cliente.
-- **Hoja de vida por placa:** Historial completo de órdenes, fallas, mecánicos y kilometrajes.
-- **Próximos mantenimientos:** Alertas automáticas calculadas al entregar órdenes (`nextServiceKm` / `nextServiceDate`) con botón directo de recordatorio por WhatsApp.
-
-### 8. 👨‍🔧 Mecánicos y Comisiones (`/mechanics`)
-- Gestión de técnicos con especialidad y **porcentaje de comisión configurable sobre mano de obra** (`commissionRate`).
-
-### 9. 📈 Reportes, Utilidad Neta Real y Comisiones (`/reports`) *(Solo Admin)*
-- Filtros rápidos (Hoy, Ayer, 7/15/30 días, Este mes, Mes anterior) y rango personalizado.
-- **Rentabilidad real:** Ingresos brutos, **costo de repuestos vendidos** (snapshot histórico), **utilidad bruta**, **gastos operativos**, **comisiones de mecánicos** y **utilidad neta real**.
-- **Tabla de liquidación de comisiones por mecánico.**
-- Rankings Top 5 de repuestos y servicios, exportación a **Excel (CSV)** e impresión/PDF.
-
-### 10. 🔐 Roles, Usuarios y Branding del Taller (`/settings`) *(Solo Admin)*
-- **Roles de acceso:**
-  - `admin`: Control total (costos, utilidades, reportes, usuarios, eliminación, configuración y backups).
-  - `recepcion`: Órdenes, POS, caja, gastos, inventario (sin ver costos ni eliminar), clientes, historial y mecánicos.
-  - `mecanico`: Órdenes asignadas, fotos, seguimiento técnico, disponibilidad de inventario (sin costos) y clientes.
-- **Gestión de usuarios:** Creación, activación/desactivación y vinculación a perfil de mecánico. El registro público se bloquea automáticamente una vez existe el primer usuario administrador.
-- **Logotipo del taller configurable:** Subida y vista previa en PNG/JPG/WEBP con aplicación automática en login, sidebar, topbar, tickets impresos y portal `/seguimiento`.
-- **Respaldos JSON, restauración y exportaciones CSV** (inventario, tarifario, órdenes, ventas y clientes).
+    Router --> Public
+    Router --> PR
+    PR --> Layout
+    Layout --> Views
+    Views --> Contexts
+    AuthCtx --> Client
+    DataCtx --> Client
+    Track --> Client
+    Client -->|"HTTPS / JSON + Multipart"| Backend
+```
 
 ---
 
-## 🛠️ Stack Tecnológico
+## 2. Flujo de Navegación, Autenticación y Roles
 
-| Capa | Tecnología |
-| :--- | :--- |
-| **Frontend** | React 19.3, Vite 8.4, Tailwind CSS v4, React Router DOM 7, Chart.js 4 |
-| **Backend** | Node.js, Express 5.2, JWT (`jsonwebtoken`), `bcryptjs`, CORS |
-| **Base de Datos** | MySQL / MariaDB (XAMPP en local · Railway MySQL en producción) |
-| **Migraciones & SQL** | Knex 3.3 + `mysql2` 3.26 (13 migraciones incrementales + seeds) |
-| **Despliegue** | Vercel (Frontend) + Railway (Backend + MySQL + Volume `/app/uploads`) |
+```mermaid
+sequenceDiagram
+    autonumber
+    actor U as Usuario
+    participant R as ProtectedRoute / AuthContext
+    participant S as localStorage
+    participant API as Backend (/api/auth & /api/data)
+    participant UI as AppLayout / Vistas
+
+    U->>UI: Ingresa a la aplicación
+    UI-->>U: Muestra #initial-preloader (Superbike SVG)
+    R->>API: GET /api/auth/setup-status
+    alt No existen usuarios en MySQL
+        API-->>R: { hasUsers: false }
+        R-->>U: Habilita pestaña "Crear Cuenta Admin"
+    else Ya existen usuarios
+        R->>S: Lee "nexstore_jwt"
+        alt Token presente
+            R->>API: GET /api/auth/me (Bearer JWT)
+            API-->>R: { user, role }
+            R->>API: GET /api/data/bootstrap
+            API-->>UI: Datos filtrados según rol (admin / recepcion / mecanico)
+        else Sin token o expirado (401)
+            R-->>U: Redirige a /login
+        end
+    end
+```
+
+### Matriz de Rutas y Permisos
+
+| Ruta | Vista / Página | `admin` | `recepcion` | `mecanico` | Público |
+| :--- | :--- | :---: | :---: | :---: | :---: |
+| `/login` | Inicio de sesión y primer registro | ✅ | ✅ | ✅ | ✅ |
+| `/seguimiento` | Portal de estado de orden por placa y código | ✅ | ✅ | ✅ | ✅ |
+| `/dashboard` | KPIs, gráfica Chart.js, bajo stock y actividad | ✅ (completo) | ✅ (completo) | ✅ (sin cifras $) | ❌ |
+| `/orders` | Órdenes activas, estados, fotos y abonos | ✅ | ✅ | ✅ | ❌ |
+| `/inventory` | Repuestos, tarifario, Kardex y compras | ✅ (ve costos) | ✅ (sin costos) | ✅ (solo lectura) | ❌ |
+| `/clients` | Clientes, motos, recordatorios y hoja de vida | ✅ | ✅ | ✅ | ❌ |
+| `/pos` | Cobro de órdenes y venta directa con lector | ✅ | ✅ | ❌ | ❌ |
+| `/cash-register` | Apertura/cierre de caja y gastos | ✅ | ✅ | ❌ | ❌ |
+| `/history` | Historial de entregadas y ventas directas | ✅ | ✅ | ❌ | ❌ |
+| `/mechanics` | Mecánicos y % de comisión | ✅ | ✅ | ❌ | ❌ |
+| `/reports` | Rentabilidad neta, costos y comisiones | ✅ | ❌ | ❌ | ❌ |
+| `/settings` | Datos taller, logo, backups JSON/CSV y usuarios | ✅ | ❌ | ❌ | ❌ |
 
 ---
 
-## 📂 Estructura del Proyecto
+## 3. Stack Tecnológico y Dependencias
+
+| Paquete / Herramienta | Versión | Uso en el proyecto |
+| :--- | :--- | :--- |
+| `react` / `react-dom` | `^19.3.1` | Librería de interfaz de usuario |
+| `vite` | `^8.4.2` | Bundler, HMR y proxy `/api` + `/uploads` en desarrollo |
+| `tailwindcss` / `@tailwindcss/vite` | `^4.3.5` | Sistema de estilos utility-first, tema rojo `#ed1c2b` y modo claro/oscuro (`html.light`) |
+| `react-router-dom` | `^7.18.7` | Enrutamiento SPA con protección por roles |
+| `chart.js` | `^4.6.3` | Gráfica de barras por estado de orden (`StatusChart.jsx`) |
+| `framer-motion` | `^15.0.2` | Transiciones de interfaz |
+| `lucide-react` + FontAwesome 6.5 | `^1.91.0` | Iconografía del sistema |
+| `eslint` (`react-hooks`, `react-refresh`) | `^10.17.0` | Análisis estático de código |
+
+---
+
+## 4. Decisiones de Diseño e Ingeniería Implementadas
+
+- **Arquitectura Responsive Mobile-First:**
+  - `AppLayout.jsx` y `Topbar.jsx` previenen desbordamiento horizontal (`overflow-x-hidden`) y ajustan menús/notificaciones al ancho de pantalla móvil.
+  - Todas las vistas tabulares (`RecentOrdersTable`, `OrdersView`, `HistoryView`, `InventoryView`, `ClientsView`, `MechanicsView`, `CashRegisterView`, `ReportsView`, `UsersManagementPanel`, `NewOrderModal`, `OrderDetailModal` y `PublicTrackingPage`) renderizan **listas en tarjetas compactas en teléfonos (`md:hidden` / `sm:hidden`)** y **tablas completas en escritorio (`hidden md:block`)**.
+- **Catálogo de Motocicletas con Autocompletado (`motorcycleCatalog.js` + `MotorcycleModelPicker.jsx`):**
+  - Base precargada con modelos por marca, modelo y cilindraje (incluyendo alto cilindraje) combinada dinámicamente con las motos registradas en MySQL, permitiendo búsqueda directa o ingreso de modelos personalizados.
+  - Autocompletado por **placa existente** al crear una nueva orden.
+- **Compresión de Imágenes en Cliente:**
+  - `OrderDetailModal.jsx` redimensiona y comprime evidencias fotográficas en Canvas (`maxWidth = 1200px`, JPEG `0.78`) y `SettingsView.jsx` redimensiona el logotipo (`maxSize = 512px`, PNG) antes de enviarlo al backend.
+- **Sistema de Tema Dual (`ThemeContext`):**
+  - Script inline en `index.html` aplica `html.light` antes del primer pintado para evitar parpadeo visual, con paleta `--nx-*` y color de marca `#ed1c2b`.
+- **Preloader y Loader Animado (`MotoFixLoader.jsx` + `index.html`):**
+  - Preloader SVG animado de motocicleta superbike de alto cilindraje rodando sobre pista.
+- **PWA e Impresión Térmica:**
+  - `public/manifest.json` con juego completo de íconos PNG (`72x72` a `512x512`) generados desde `public/assets/img/next-store.svg`.
+  - Hoja `@media print` en `src/index.css` y `PrintContainer.jsx` para tickets de 80mm/A4 y exportación CSV/PDF (`utils/exporter.js`).
+
+---
+
+## 5. Estructura de Directorios
 
 ```text
-MOTOFIX FULL STACK/
-├── Moto Fix - Backend/              # API REST Node.js + Express + Knex + MySQL
-│   ├── scripts/ensureDb.js          # Crea motofix_db si no existe
-│   ├── src/
-│   │   ├── config/db.js             # Instancia Knex
-│   │   ├── db/migrations/           # 13 migraciones versionadas MySQL
-│   │   ├── db/seeds/                # Seed inicial (admin + datos demo)
-│   │   ├── middleware/auth.js       # Verificación JWT y requireRoles()
-│   │   ├── routes/                  # auth, users, data, settings, mechanics, inventory,
-│   │   │                            # services, clients, suppliers, purchases,
-│   │   │                            # cashRegister, reports, workOrders, sales, public
-│   │   ├── services/                # bootstrapService, kardexService, cashService
-│   │   └── utils/mappers.js         # Mapeo snake_case <-> camelCase
-│   ├── tests/api.test.js            # Suite de pruebas automatizadas (node --test)
-│   └── knexfile.js                  # Config development / production (MYSQL_URL / DB_*)
-│
-└── MotoFix - Front end/             # SPA React + Vite + Tailwind v4
-    ├── src/
-    │   ├── api/client.js            # Cliente fetch + JWT + resolveAssetUrl()
-    │   ├── components/
-    │   │   ├── auth/                # AuthOverlay + ProtectedRoute por roles
-    │   │   ├── cash/                # CashRegisterView (caja y gastos)
-    │   │   ├── clients/             # Directorio, motos, recordatorios y hoja de vida
-    │   │   ├── dashboard/           # KPIs, gráficas y actividad reciente
-    │   │   ├── history/             # Historial de entregadas y ventas directas
-    │   │   ├── inventory/           # Repuestos, tarifario, Kardex, compras y proveedores
-    │   │   ├── layout/              # AppLayout, Sidebar y Topbar
-    │   │   ├── mechanics/           # Mecánicos y % comisión
-    │   │   ├── modals/              # NewOrderModal y OrderDetailModal
-    │   │   ├── orders/              # Órdenes activas
-    │   │   ├── pos/                 # POS órdenes (con abonos) y venta directa (código barras)
-    │   │   ├── print/               # Tickets térmicos con logotipo
-    │   │   ├── reports/             # Reportes, utilidad neta y comisiones
-    │   │   └── settings/            # Configuración, logo, backups, CSV y UsersManagementPanel
-    │   ├── context/                 # AuthContext, DataContext, ModalContext, ToastContext
-    │   ├── pages/                   # LoginPage y PublicTrackingPage (/seguimiento)
-    │   └── utils/                   # exporter.js, formatters.js, whatsapp.js, initialData.js
-    └── vercel.json                  # Rewrites SPA para React Router en Vercel
+MotoFix - Front end/
+├── public/
+│   ├── manifest.json                 # Manifiesto PWA (NexStore)
+│   └── assets/
+│       ├── img/next-store.svg        # Logotipo vectorial base
+│       └── icons/                    # Íconos PWA (72px a 512px)
+├── src/
+│   ├── api/client.js                 # Wrapper fetch, JWT automático y resolveAssetUrl()
+│   ├── components/
+│   │   ├── auth/                     # AuthOverlay.jsx, ProtectedRoute.jsx
+│   │   ├── cash/                     # CashRegisterView.jsx
+│   │   ├── clients/                  # ClientsView.jsx, VehicleHistoryModal.jsx
+│   │   ├── common/                   # MotoFixLoader, MotorcycleModelPicker, PlateBadge, StatusBadge
+│   │   ├── dashboard/                # DashboardView, MetricCard, StatusChart, LowStockList, RecentOrdersTable
+│   │   ├── history/                  # HistoryView.jsx
+│   │   ├── inventory/                # InventoryView, PartModal, ServiceModal
+│   │   ├── layout/                   # AppLayout, Sidebar, Topbar
+│   │   ├── mechanics/                # MechanicsView, MechanicModal
+│   │   ├── modals/                   # NewOrderModal, OrderDetailModal
+│   │   ├── orders/                   # OrdersView.jsx
+│   │   ├── pos/                      # PosView.jsx
+│   │   ├── print/                    # PrintContainer.jsx
+│   │   ├── reports/                  # ReportsView.jsx
+│   │   └── settings/                 # SettingsView.jsx, UsersManagementPanel.jsx
+│   ├── context/                      # AuthContext, DataContext, ModalContext, ThemeContext, ToastContext
+│   ├── pages/                        # LoginPage.jsx, PublicTrackingPage.jsx
+│   ├── utils/                        # exporter.js, formatters.js, initialData.js, motorcycleCatalog.js, whatsapp.js
+│   ├── App.jsx
+│   ├── index.css
+│   └── main.jsx
+├── copy-404.js                       # Copia dist/index.html -> dist/404.html para fallback SPA
+├── vite.config.js                    # Proxy /api -> :3000 y chunks manuales (vendor, chart)
+└── vercel.json                       # Rewrites SPA en Vercel
 ```
 
 ---
 
-## 🚀 Instalación y Ejecución Local (XAMPP + Node.js)
+## 6. Configuración, Scripts y Despliegue
 
-### Prerrequisitos
-- **Node.js** v18+
-- **XAMPP** (con el servicio **MySQL** encendido; puerto configurado en `.env`, ej. `3307` o `3306`)
+### Variables de Entorno (`.env`)
 
-### 1. Configurar y levantar el Backend
-```powershell
-cd "e:\Development\MOTOFIX FULL STACK\Moto Fix - Backend"
-npm install
-copy .env.example .env
-# Ajusta DB_PORT (3307 o 3306 según tu XAMPP) y JWT_SECRET en .env
-npm run db:setup
-npm run dev
+| Variable | Uso en Desarrollo | Uso en Producción (Vercel) |
+| :--- | :--- | :--- |
+| `VITE_API_URL` | `/api` (usa proxy de Vite hacia `localhost:3000`) o `http://localhost:3000/api` | `https://tu-backend.up.railway.app/api` |
+
+### Comandos Disponibles
+
+```bash
+npm install      # Instalar dependencias
+npm run dev      # Servidor de desarrollo Vite (http://localhost:5173)
+npm run lint     # Validar reglas ESLint
+npm run build    # Compilar producción (vite build && node copy-404.js)
+npm run preview  # Previsualizar build de producción localmente
 ```
-- `npm run db:setup` crea la base de datos `motofix_db`, ejecuta las 13 migraciones y carga el seed inicial (`admin@motofix.com` / `admin123`).
-- El backend quedará escuchando en `http://localhost:3000`.
-- Para correr las pruebas automatizadas del backend:
-  ```powershell
-  npm test
-  ```
 
-### 2. Configurar y levantar el Frontend
-```powershell
-cd "e:\Development\MOTOFIX FULL STACK\MotoFix - Front end"
-npm install
-copy .env.example .env
-# En desarrollo con proxy de Vite usa VITE_API_URL=/api
-npm run dev
-```
-Abre `http://localhost:5173`.
-
----
-
-## ☁️ Despliegue en Producción (Railway + Vercel)
-
-1. **Backend + MySQL en Railway:**
-   - Crea un proyecto en Railway con servicio **MySQL** + servicio conectado a tu repo de Backend.
-   - Variables: `NODE_ENV=production`, `JWT_SECRET`, `JWT_EXPIRES_IN=7d`, `MYSQL_URL=${{MySQL.MYSQL_URL}}`, `CORS_ORIGIN=https://tu-app.vercel.app`.
-   - Start Command: `npm run start:prod` (aplica migraciones automáticamente antes de arrancar).
-   - Agrega un **Volume** en `/app/uploads` para conservar logotipo y fotos.
-2. **Frontend en Vercel:**
-   - Conecta tu repo de Frontend (Framework: `Vite`, Build: `npm run build`, Output: `dist`).
-   - Variable de entorno: `VITE_API_URL=https://tu-backend.up.railway.app/api`.
-   - Si la BD está recién migrada sin seed, usa la pestaña **"Crear Cuenta Admin"** en el login para crear el primer usuario administrador.
-
----
-
-## 📄 Licencia
-Desarrollado por **ArkTech** para la gestión integral de talleres de motocicletas y almacenes de repuestos.
+### Despliegue en Vercel
+1. Framework Preset: **Vite** | Build Command: `npm run build` | Output Directory: `dist`.
+2. Configurar variable de entorno `VITE_API_URL` apuntando a `/api` del backend desplegado.
+3. El archivo `vercel.json` redirige todas las rutas SPA (`/orders`, `/seguimiento`, etc.) a `index.html`.
