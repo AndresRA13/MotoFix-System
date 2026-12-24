@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Outlet, useLocation } from 'react-router-dom';
+import { Outlet } from 'react-router-dom';
 import Sidebar from './Sidebar';
 import Topbar from './Topbar';
 import { useModal } from '../../context/ModalContext';
@@ -15,14 +15,30 @@ import VehicleHistoryModal from '../clients/VehicleHistoryModal';
 // Print
 import PrintContainer from '../print/PrintContainer';
 
+const SIDEBAR_COLLAPSED_KEY = 'nexstore_sidebar_collapsed';
+
 export default function AppLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const location = useLocation();
+  const [isCollapsed, setIsCollapsed] = useState(() => {
+    try {
+      const saved = localStorage.getItem(SIDEBAR_COLLAPSED_KEY);
+      return saved === null ? true : saved === 'true';
+    } catch {
+      return true;
+    }
+  });
 
-  // Cerrar menú móvil al navegar a otra vista
-  useEffect(() => {
-    setMobileMenuOpen(false);
-  }, [location.pathname]);
+  const toggleCollapse = () => {
+    setIsCollapsed((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem(SIDEBAR_COLLAPSED_KEY, String(next));
+      } catch {
+        // ignore storage errors
+      }
+      return next;
+    });
+  };
 
   // Evitar scroll del fondo cuando el cajón móvil esté abierto
   useEffect(() => {
@@ -62,15 +78,25 @@ export default function AppLayout() {
 
   return (
     <div className="min-h-screen bg-dark-bg text-gray-100 font-sans flex">
-      {/* Menú lateral / Cajón hamburguesa deslizable */}
+      {/* Menú lateral abrible en escritorio / cajón deslizable en móvil */}
       <Sidebar
         isOpen={mobileMenuOpen}
         onClose={() => setMobileMenuOpen(false)}
+        isCollapsed={isCollapsed}
+        onToggleCollapse={toggleCollapse}
       />
 
-      {/* Área principal: ancho completo en móviles/tablets (ml-0) y con margen en PC (lg:ml-[270px]) */}
-      <main className="flex-1 lg:ml-[270px] ml-0 flex flex-col min-w-0 transition-all duration-300">
-        <Topbar onToggleMenu={() => setMobileMenuOpen(true)} />
+      {/* Área principal adaptativa al ancho del sidebar */}
+      <main
+        className={`flex-1 ml-0 flex flex-col min-w-0 transition-all duration-300 ${
+          isCollapsed ? 'lg:ml-[76px]' : 'lg:ml-[264px]'
+        }`}
+      >
+        <Topbar
+          onToggleMenu={() => setMobileMenuOpen(true)}
+          isCollapsed={isCollapsed}
+          onToggleCollapse={toggleCollapse}
+        />
 
         <div className="p-3 sm:p-6 lg:p-8 flex-1 min-w-0">
           <Outlet />

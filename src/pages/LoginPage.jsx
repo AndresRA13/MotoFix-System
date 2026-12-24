@@ -2,16 +2,17 @@ import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import AuthOverlay from '../components/auth/AuthOverlay';
+import MotoFixLoader from '../components/common/MotoFixLoader';
 
 export default function LoginPage() {
   const { user, loading } = useAuth();
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-dark-bg flex items-center justify-center text-brand-500 text-lg font-sans gap-3">
-        <i className="fa-solid fa-circle-notch fa-spin text-2xl"></i>
-        <span>Cargando NexStore...</span>
-      </div>
+      <MotoFixLoader
+        message="Cargando NexStore..."
+        subMessage="Verificando acceso y preparando el sistema"
+      />
     );
   }
 
@@ -21,4 +22,3 @@ export default function LoginPage() {
 
   return <AuthOverlay />;
 }
-

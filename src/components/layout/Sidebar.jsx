@@ -1,25 +1,16 @@
 import React from 'react';
-import { NavLink, useNavigate } from 'react-router-dom';
+import { NavLink } from 'react-router-dom';
 import { useData } from '../../context/DataContext';
 import { useAuth } from '../../context/AuthContext';
-import { useModal } from '../../context/ModalContext';
-import { useToast } from '../../context/ToastContext';
 import { resolveAssetUrl } from '../../api/client';
 
-export default function Sidebar({ isOpen, onClose }) {
-  const navigate = useNavigate();
+export default function Sidebar({ isOpen, onClose, isCollapsed = false, onToggleCollapse }) {
   const { getDashboardMetrics, settings } = useData();
-  const { user, role, logout } = useAuth();
-  const { openNewOrder } = useModal();
-  const { showToast } = useToast();
+  const { user, role } = useAuth();
   const metrics = getDashboardMetrics();
 
-  const handleLogout = async () => {
-    onClose?.();
-    await logout();
-    showToast('Has cerrado sesión correctamente');
-    navigate('/login');
-  };
+  // En móvil el drawer siempre se muestra expandido para facilitar lectura táctil
+  const compact = isCollapsed && !isOpen;
 
   const navItems = [
     { section: 'Operación Taller' },
@@ -50,11 +41,6 @@ export default function Sidebar({ isOpen, onClose }) {
     return nextNonSection && (!nextNonSection.roles || nextNonSection.roles.includes(role));
   });
 
-  const handleQuickNewOrder = () => {
-    onClose?.();
-    openNewOrder();
-  };
-
   return (
     <>
       {/* Backdrop con desenfoque para móvil/tablet */}
@@ -66,57 +52,82 @@ export default function Sidebar({ isOpen, onClose }) {
         />
       )}
 
-      {/* Menú lateral / Cajón hamburguesa deslizable */}
+      {/* Rail / Menú lateral abrible */}
       <aside
-        className={`w-[280px] sm:w-[290px] bg-dark-sidebar border-r border-dark-border flex flex-col fixed top-0 bottom-0 left-0 z-[999] transition-transform duration-300 ease-out lg:translate-x-0 ${
+        className={`bg-dark-sidebar border-r border-dark-border flex flex-col fixed top-0 bottom-0 left-0 z-[999] transition-all duration-300 ease-out lg:translate-x-0 ${
+          compact ? 'w-[280px] lg:w-[76px]' : 'w-[280px] lg:w-[264px]'
+        } ${
           isOpen ? 'translate-x-0 shadow-[0_0_50px_rgba(0,0,0,0.8)]' : '-translate-x-full'
         }`}
       >
-        {/* Encabezado del Menú */}
-        <div className="p-5 flex items-center justify-between border-b border-dark-border">
-          <div className="flex items-center gap-3 min-w-0">
-            <div className="w-10 h-10 bg-black/40 border border-dark-border rounded-xl flex items-center justify-center overflow-hidden shrink-0 p-1.5">
+        {/* Botón flotante abrible en el borde derecho (solo escritorio) */}
+        {onToggleCollapse && (
+          <button
+            type="button"
+            onClick={onToggleCollapse}
+            className="hidden lg:flex absolute -right-3 top-6 w-6 h-6 rounded-full bg-dark-card border border-dark-border text-gray-400 hover:text-brand-500 hover:border-brand-500/50 items-center justify-center shadow-md transition-all cursor-pointer z-20"
+            title={compact ? 'Expandir barra lateral' : 'Contraer barra lateral'}
+            aria-label={compact ? 'Expandir barra lateral' : 'Contraer barra lateral'}
+          >
+            <i className={`fa-solid ${compact ? 'fa-chevron-right' : 'fa-chevron-left'} text-[10px]`}></i>
+          </button>
+        )}
+
+        {/* Encabezado del Menú / Logo */}
+        <div
+          className={`flex items-center border-b border-dark-border/70 transition-all ${
+            compact ? 'p-4 justify-center' : 'p-5 justify-between'
+          }`}
+        >
+          <div className={`flex items-center min-w-0 ${compact ? 'justify-center' : 'gap-3'}`}>
+            <button
+              type="button"
+              onClick={onToggleCollapse}
+              className="w-10 h-10 bg-black/40 border border-dark-border rounded-xl flex items-center justify-center overflow-hidden shrink-0 p-1.5 hover:border-brand-500/50 transition-colors cursor-pointer"
+              title={compact ? 'Abrir menú' : 'NexStore'}
+            >
               <img
                 src={settings?.logoUrl ? resolveAssetUrl(settings.logoUrl) : '/assets/img/next-store.svg'}
                 alt={settings?.name || 'NexStore'}
                 className="w-full h-full object-contain"
               />
-            </div>
-            <div className="min-w-0">
-              <h1 className="text-lg font-black tracking-tight text-white leading-tight">
-                NEX<span className="text-[#ed1c2b]">STORE</span>
-              </h1>
-              <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold truncate">
-                {settings?.name || 'Taller & Repuestos'}
-              </p>
-            </div>
+            </button>
+
+            {!compact && (
+              <div className="min-w-0">
+                <h1 className="text-lg font-black tracking-tight text-white leading-tight">
+                  NEX<span className="text-[#ed1c2b]">STORE</span>
+                </h1>
+                <p className="text-[10px] text-gray-400 uppercase tracking-widest font-bold truncate">
+                  {settings?.name || 'Taller & Repuestos'}
+                </p>
+              </div>
+            )}
           </div>
 
           <button
             type="button"
-            className="lg:hidden w-8 h-8 rounded-lg bg-white/5 border border-dark-border text-gray-400 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer transition-colors"
+            className="lg:hidden w-8 h-8 rounded-full bg-white/5 border border-dark-border text-gray-400 hover:text-white hover:bg-white/10 flex items-center justify-center cursor-pointer transition-colors"
             onClick={onClose}
             aria-label="Cerrar menú"
           >
-            <i className="fa-solid fa-xmark text-lg"></i>
-          </button>
-        </div>
-
-        {/* Botón rápido "+ Nueva Orden" para móviles dentro del menú */}
-        <div className="p-3 lg:hidden border-b border-dark-border/50">
-          <button
-            type="button"
-            className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 text-xs font-bold rounded-lg bg-gradient-to-br from-brand-500 to-brand-600 text-white shadow-[0_0_15px_rgba(237,28,43,0.25)] hover:brightness-110 transition-all cursor-pointer"
-            onClick={handleQuickNewOrder}
-          >
-            <i className="fa-solid fa-plus"></i> Nueva Orden de Trabajo
+            <i className="fa-solid fa-xmark text-base"></i>
           </button>
         </div>
 
         {/* Lista de Vistas de Navegación */}
-        <nav className="p-3 flex-1 flex flex-col gap-1.5 overflow-y-auto">
+        <nav
+          className={`flex-1 flex flex-col overflow-y-auto overflow-x-hidden ${
+            compact ? 'p-2.5 items-center gap-2 pt-5' : 'p-3 gap-1'
+          }`}
+        >
           {navItems.map((item, idx) => {
             if (item.section) {
+              if (compact) {
+                return idx === 0 ? null : (
+                  <div key={idx} className="w-7 h-px bg-dark-border/70 my-1 shrink-0" />
+                );
+              }
               return (
                 <div
                   key={idx}
@@ -126,76 +137,85 @@ export default function Sidebar({ isOpen, onClose }) {
                 </div>
               );
             }
+
             return (
               <NavLink
                 key={item.id}
                 to={item.path}
                 onClick={onClose}
+                title={compact ? item.label : undefined}
                 className={({ isActive }) =>
-                  `flex items-center gap-3 px-3.5 py-2.5 rounded-lg text-sm font-semibold transition-all w-full text-left relative cursor-pointer ${
-                    isActive
-                      ? "text-brand-500 bg-brand-500/15 font-bold before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:bg-brand-500 before:rounded-r before:shadow-[0_0_10px_#ed1c2b]"
-                      : "text-gray-400 hover:text-white hover:bg-white/5"
-                  }`
+                  compact
+                    ? `w-11 h-11 rounded-full flex items-center justify-center relative transition-all shrink-0 cursor-pointer group ${
+                        isActive
+                          ? 'bg-brand-500 text-white shadow-[0_4px_14px_rgba(237,28,43,0.35)]'
+                          : 'text-gray-400 hover:text-white hover:bg-white/5'
+                      }`
+                    : `flex items-center gap-3 px-3.5 py-2.5 rounded-xl text-sm font-semibold transition-all w-full text-left relative cursor-pointer ${
+                        isActive
+                          ? "text-brand-500 bg-brand-500/15 font-bold before:content-[''] before:absolute before:left-0 before:top-2 before:bottom-2 before:w-1 before:bg-brand-500 before:rounded-r before:shadow-[0_0_10px_#ed1c2b]"
+                          : 'text-gray-400 hover:text-white hover:bg-white/5'
+                      }`
                 }
               >
-                <i className={`fa-solid ${item.icon} text-base w-5 text-center shrink-0`}></i>
-                <span className="truncate">{item.label}</span>
+                <i className={`fa-solid ${item.icon} ${compact ? 'text-[15px]' : 'text-base w-5 text-center shrink-0'}`}></i>
+
+                {!compact && <span className="truncate">{item.label}</span>}
+
                 {typeof item.badge === 'number' && (
-                  <span className="ml-auto bg-brand-500 text-white text-xs font-black px-2 py-0.5 rounded-full shrink-0">
-                    {item.badge}
-                  </span>
+                  compact ? (
+                    item.badge > 0 && (
+                      <span className="absolute -top-0.5 -right-0.5 min-w-[18px] h-[18px] px-1 rounded-full bg-brand-500 text-white text-[10px] font-black flex items-center justify-center border-2 border-dark-sidebar shadow-sm">
+                        {item.badge}
+                      </span>
+                    )
+                  ) : (
+                    <span className="ml-auto bg-brand-500 text-white text-xs font-black px-2 py-0.5 rounded-full shrink-0">
+                      {item.badge}
+                    </span>
+                  )
                 )}
               </NavLink>
             );
           })}
         </nav>
 
-        {/* Pie del Menú con usuario y estado del sistema */}
-        <div className="p-3.5 border-t border-dark-border bg-black/20 flex flex-col gap-2.5">
-          {user && (
-            <div className="flex items-center justify-between gap-2.5 p-2.5 rounded-xl bg-white/[0.03] border border-white/5 hover:border-dark-border transition-all">
-              {/* Avatar + Datos de usuario */}
-              <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-brand-500/20 to-brand-600/10 border border-brand-500/30 flex items-center justify-center shrink-0 text-brand-500 font-bold text-xs uppercase shadow-[0_0_12px_rgba(237,28,43,0.15)]">
-                  {user.email ? user.email.charAt(0).toUpperCase() : <i className="fa-solid fa-user text-xs"></i>}
-                </div>
-                <div className="min-w-0 flex flex-col justify-center">
-                  <span className="truncate text-xs font-bold text-gray-200 leading-tight">
-                    {user.email ? user.email.split('@')[0] : 'Administrador'}
-                  </span>
-                  <span className="text-[10px] text-gray-400 truncate leading-tight mt-0.5 flex items-center gap-1">
-                    <span className="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
-                    <span className="truncate max-w-[130px] uppercase font-bold text-brand-400">{role}</span>
-                  </span>
-                </div>
-              </div>
-
-              {/* Botón Cerrar Sesión */}
-              <button
-                type="button"
-                className="w-8 h-8 rounded-lg bg-white/5 border border-white/10 hover:border-red-500/40 hover:bg-red-500/15 text-gray-400 hover:text-red-400 flex items-center justify-center transition-all cursor-pointer shrink-0 active:scale-95 group shadow-sm"
-                onClick={handleLogout}
-                title="Cerrar sesión"
-                aria-label="Cerrar sesión"
+        {/* Pie del Menú / Perfil limpio */}
+        {user && (
+          <div
+            className={`border-t border-dark-border/60 flex flex-col ${
+              compact ? 'p-3 items-center' : 'p-3'
+            }`}
+          >
+            {compact ? (
+              <div
+                className="w-10 h-10 rounded-full bg-brand-500/15 border border-brand-500/30 flex items-center justify-center text-brand-500 font-bold text-xs uppercase relative"
+                title={`${user.name || user.email} (${role})`}
               >
-                <i className="fa-solid fa-right-from-bracket text-xs group-hover:translate-x-0.5 transition-transform"></i>
-              </button>
-            </div>
-          )}
-
-          {/* Versión y seguridad */}
-          <div className="flex items-center justify-between text-[10px] px-1 text-gray-400 font-medium">
-            <span className="flex items-center gap-1.5">
-              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-              NexStore v1.0
-            </span>
-            <span className="text-gray-400 flex items-center gap-1">
-              <i className="fa-solid fa-shield-halved text-brand-500/80 text-[11px]"></i>
-              <span>Protegido</span>
-            </span>
+                {user.email ? user.email.charAt(0).toUpperCase() : <i className="fa-solid fa-user text-xs"></i>}
+                <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-dark-sidebar"></span>
+              </div>
+            ) : (
+              <div className="flex items-center gap-3 px-2.5 py-2 rounded-xl">
+                <div className="w-9 h-9 rounded-full bg-brand-500/15 border border-brand-500/30 flex items-center justify-center shrink-0 text-brand-500 font-black text-xs uppercase relative">
+                  {user.email ? user.email.charAt(0).toUpperCase() : <i className="fa-solid fa-user text-xs"></i>}
+                  <span className="absolute bottom-0 right-0 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-dark-sidebar"></span>
+                </div>
+                <div className="min-w-0 flex-1">
+                  <p className="truncate text-sm font-bold text-white leading-tight">
+                    {user.name || (user.email ? user.email.split('@')[0] : 'Administrador')}
+                  </p>
+                  <p className="text-[11px] text-gray-400 truncate leading-tight mt-0.5">
+                    {user.email || role}
+                  </p>
+                </div>
+                <span className="text-[10px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-full bg-brand-500/15 text-brand-400 shrink-0">
+                  {role}
+                </span>
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </aside>
     </>
   );

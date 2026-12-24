@@ -34,16 +34,65 @@
 
   <!-- FontAwesome 6.5.1 -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+
+  <style>
+    @keyframes nxRide { 0%, 100% { transform: translateY(0) rotate(-1deg); } 50% { transform: translateY(-2.5px) rotate(1.2deg); } }
+    @keyframes nxRoad { 0% { transform: translateX(0); } 100% { transform: translateX(-48px); } }
+    @keyframes nxWheel { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+  </style>
 </head>
 
 <body>
   <div id="root">
     <!-- Instant initial preloader while React scripts parse -->
-    <div id="initial-preloader" style="position:fixed;inset:0;background-color:#070b13;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Outfit',system-ui,sans-serif;color:#f3f4f6;z-index:9999;">
-      <div style="position:relative;width:96px;height:96px;display:flex;align-items:center;justify-content:center;margin-bottom:20px;">
-        <div style="position:absolute;inset:0;border:2px dashed rgba(237,28,43,0.4);border-radius:50%;animation:spin 4s linear infinite;"></div>
-        <div style="width:68px;height:68px;border-radius:50%;background:#111827;border:1px solid rgba(237,28,43,0.5);box-shadow:0 0 25px rgba(237,28,43,0.25);display:flex;align-items:center;justify-content:center;padding:14px;">
-          <img src="/assets/img/next-store.svg" alt="NexStore" style="width:100%;height:100%;object-fit:contain;" />
+    <div id="initial-preloader" style="position:fixed;inset:0;background-color:#090d16;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Outfit',system-ui,sans-serif;color:#f3f4f6;z-index:9999;">
+      <div style="position:relative;width:250px;height:125px;display:flex;align-items:flex-end;justify-content:center;overflow:hidden;margin-bottom:14px;">
+        <div style="margin-bottom:9px;animation:nxRide 0.34s ease-in-out infinite;">
+          <svg viewBox="0 0 220 115" width="195" height="105" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <g style="transform-origin:46px 82px;animation:nxWheel 0.36s linear infinite;">
+              <circle cx="46" cy="82" r="22" stroke="#111827" stroke-width="8.5" />
+              <circle cx="46" cy="82" r="24" stroke="#475569" stroke-width="1" />
+              <circle cx="46" cy="82" r="16.5" stroke="#ed1c2b" stroke-width="1.8" stroke-dasharray="11 5" />
+              <path d="M46 82 L46 67 M46 82 L60 77 M46 82 L55 94 M46 82 L37 94 M46 82 L32 77" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="46" cy="82" r="5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5" />
+            </g>
+            <g style="transform-origin:170px 83px;animation:nxWheel 0.36s linear infinite;">
+              <circle cx="170" cy="83" r="21" stroke="#111827" stroke-width="8" />
+              <circle cx="170" cy="83" r="23" stroke="#475569" stroke-width="1" />
+              <circle cx="170" cy="83" r="15.5" stroke="#ed1c2b" stroke-width="1.8" stroke-dasharray="10 5" />
+              <path d="M170 83 L170 69 M170 83 L183 78 M170 83 L178 94 M170 83 L162 94 M170 83 L157 78" stroke="#94a3b8" stroke-width="2.2" stroke-linecap="round" />
+              <circle cx="170" cy="83" r="4.5" fill="#1e293b" stroke="#cbd5e1" stroke-width="1.5" />
+            </g>
+            <circle cx="170" cy="83" r="12.5" stroke="#cbd5e1" stroke-width="2" stroke-dasharray="4 2" opacity="0.85" />
+            <path d="M134 55 C140 69 138 83 124 87 L94 87 L70 81" stroke="#cbd5e1" stroke-width="4" stroke-linecap="round" />
+            <path d="M84 52 L126 50 L135 72 L120 84 L94 84 L84 70 Z" fill="#1e293b" stroke="#475569" stroke-width="1.2" />
+            <path d="M46 82 L95 69 L97 75 L50 84 Z" fill="#64748b" />
+            <line x1="76" y1="53" x2="86" y2="69" stroke="#ed1c2b" stroke-width="4" stroke-linecap="round" />
+            <path d="M72 82 L36 60 L43 54 L76 75 Z" fill="#0f172a" stroke="#475569" stroke-width="1.2" />
+            <path d="M92 67 L133 38 L138 43 L98 72 Z" fill="#94a3b8" />
+            <line x1="138" y1="30" x2="155" y2="61" stroke="#eab308" stroke-width="5.5" stroke-linecap="round" />
+            <line x1="155" y1="61" x2="170" y2="83" stroke="#e2e8f0" stroke-width="3.5" stroke-linecap="round" />
+            <path d="M156 76 L163 72 L166 80 L158 83 Z" fill="#ed1c2b" />
+            <path d="M148 63 Q170 53 189 64 L183 67 Q168 59 152 68 Z" fill="#0f172a" />
+            <path d="M14 33 L54 41 L78 48 L67 54 L31 44 Z" fill="#ed1c2b" />
+            <path d="M53 41 Q71 48 86 45 L84 52 L51 46 Z" fill="#0f172a" />
+            <path d="M83 47 Q96 27 128 29 L138 38 L122 51 L86 52 Z" fill="#ed1c2b" />
+            <path d="M124 35 L154 33 L183 44 L177 51 L147 58 L131 79 L101 85 L95 75 L113 52 Z" fill="#ed1c2b" />
+            <path d="M126 53 L145 48 L141 57 L122 62 Z" fill="#0f172a" />
+            <path d="M152 44 L169 47 L162 52 L147 48 Z" fill="#0f172a" stroke="#ed1c2b" stroke-width="0.9" />
+            <path d="M134 29 Q153 16 168 35 L153 35 Z" fill="#0f172a" stroke="#64748b" stroke-width="1" />
+            <path d="M164 41 L179 44 L176 47 L162 44 Z" fill="#ffffff" />
+          </svg>
+        </div>
+        <div style="position:absolute;bottom:6px;left:0;width:200%;display:flex;gap:18px;animation:nxRoad 0.28s linear infinite;">
+          <span style="width:28px;height:3px;border-radius:99px;background:#ed1c2b;flex-shrink:0;"></span>
+          <span style="width:28px;height:3px;border-radius:99px;background:#ed1c2b;flex-shrink:0;"></span>
+          <span style="width:28px;height:3px;border-radius:99px;background:#ed1c2b;flex-shrink:0;"></span>
+          <span style="width:28px;height:3px;border-radius:99px;background:#ed1c2b;flex-shrink:0;"></span>
+          <span style="width:28px;height:3px;border-radius:99px;background:#ed1c2b;flex-shrink:0;"></span>
+          <span style="width:28px;height:3px;border-radius:99px;background:#ed1c2b;flex-shrink:0;"></span>
+          <span style="width:28px;height:3px;border-radius:99px;background:#ed1c2b;flex-shrink:0;"></span>
+          <span style="width:28px;height:3px;border-radius:99px;background:#ed1c2b;flex-shrink:0;"></span>
         </div>
       </div>
       <div style="font-size:11px;font-weight:900;letter-spacing:3px;color:#ed1c2b;text-transform:uppercase;margin-bottom:6px;">NexStore</div>
