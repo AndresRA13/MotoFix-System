@@ -208,7 +208,76 @@ export default function ClientsView({ onOpenVehicleHistory }) {
       </div>
 
       {viewMode === 'directory' ? (
-        <div className="w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
+        <>
+          {/* Vista móvil directorio clientes */}
+          <div className="md:hidden bg-dark-card border border-dark-border rounded-xl divide-y divide-dark-border overflow-hidden">
+            {filteredClients.length === 0 ? (
+              <div className="text-center py-8 px-4 text-sm text-gray-500">
+                No hay clientes registrados.
+              </div>
+            ) : (
+              filteredClients.map((c) => {
+                const cVehicles = vehicles.filter((v) => v.clientId === c.id);
+                return (
+                  <div key={c.id} className="p-3 flex flex-col gap-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <p className="font-bold text-white text-sm truncate">{c.name}</p>
+                        <p className="text-[11px] text-gray-400">
+                          {c.phone || '-'} {c.document ? `· C.C: ${c.document}` : ''}
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 text-[11px] font-bold shrink-0 cursor-pointer"
+                        onClick={() => handleInviteWhatsApp(c)}
+                      >
+                        <i className="fa-brands fa-whatsapp"></i> Invitar
+                      </button>
+                    </div>
+
+                    {cVehicles.length > 0 && (
+                      <div className="flex flex-wrap gap-1.5">
+                        {cVehicles.map((v) => (
+                          <button
+                            key={v.id}
+                            type="button"
+                            onClick={() => handleOpenHistory(v.id)}
+                            className="inline-flex items-center gap-1.5 bg-white/[0.03] border border-dark-border rounded-lg px-2 py-1 text-[11px] text-gray-200 cursor-pointer"
+                          >
+                            <PlateBadge plate={v.plate} />
+                            <span className="truncate max-w-[120px]">{v.brand} {v.model}</span>
+                            <i className="fa-solid fa-book-open text-brand-500 text-[10px]"></i>
+                          </button>
+                        ))}
+                      </div>
+                    )}
+
+                    {canEditCatalog && (
+                      <div className="flex items-center gap-2 pt-0.5">
+                        <button
+                          type="button"
+                          onClick={() => openClientModal(c)}
+                          className="px-2.5 py-1 rounded-lg bg-white/5 border border-dark-border text-gray-300 text-[11px] cursor-pointer"
+                        >
+                          <i className="fa-solid fa-pen mr-1"></i> Editar
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => openAddVehicleModal(c.id)}
+                          className="px-2.5 py-1 rounded-lg bg-brand-500/15 border border-brand-500/30 text-brand-400 text-[11px] font-bold cursor-pointer"
+                        >
+                          + Moto
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden md:block w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr>
@@ -329,10 +398,53 @@ export default function ClientsView({ onOpenVehicleHistory }) {
                 })
               )}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </>
       ) : (
-        <div className="w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
+        <>
+          {/* Vista móvil recordatorios */}
+          <div className="md:hidden bg-dark-card border border-dark-border rounded-xl divide-y divide-dark-border overflow-hidden">
+            {maintenanceReminders.length === 0 ? (
+              <div className="text-center py-8 px-4 text-sm text-gray-500">
+                No hay recordatorios programados aún.
+              </div>
+            ) : (
+              maintenanceReminders.map(({ order, vehicle, client, daysLeft }) => (
+                <div key={order.id} className="p-3 flex flex-col gap-2 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <PlateBadge plate={vehicle.plate} />
+                      <span className="text-white font-semibold truncate">{vehicle.brand} {vehicle.model}</span>
+                    </div>
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                        daysLeft <= 0
+                          ? 'bg-red-500/15 text-red-400'
+                          : daysLeft <= 15
+                          ? 'bg-brand-500/15 text-brand-400'
+                          : 'bg-emerald-500/15 text-emerald-400'
+                      }`}
+                    >
+                      {daysLeft <= 0 ? 'Vencido' : `En ${daysLeft}d`}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-gray-400">
+                    <span className="truncate">{client.name || 'N/A'} · {order.nextServiceKm ? `${order.nextServiceKm.toLocaleString('es-CO')} km` : '-'}</span>
+                    <button
+                      type="button"
+                      onClick={() => handleInviteWhatsApp(client)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 font-bold shrink-0 cursor-pointer"
+                    >
+                      <i className="fa-brands fa-whatsapp"></i> Recordar
+                    </button>
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
           <table className="w-full border-collapse text-left text-xs sm:text-sm">
             <thead>
               <tr className="border-b border-dark-border bg-white/[0.02] text-gray-400 uppercase text-xs">
@@ -391,8 +503,9 @@ export default function ClientsView({ onOpenVehicleHistory }) {
                 ))
               )}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </>
       )}
 
       {/* Modal Cliente */}

@@ -346,11 +346,45 @@ export default function CashRegisterView() {
         </div>
 
         <div className="lg:col-span-2 bg-dark-card border border-dark-border rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-dark-border flex items-center justify-between">
+          <div className="px-4 sm:px-5 py-3.5 border-b border-dark-border flex items-center justify-between">
             <h3 className="text-sm font-bold text-white">Últimos Gastos Operativos</h3>
             <span className="text-xs text-gray-400">{expenses.length} registros</span>
           </div>
-          <div className="overflow-x-auto max-h-80">
+
+          {/* Vista móvil gastos */}
+          <div className="md:hidden divide-y divide-dark-border max-h-80 overflow-y-auto">
+            {expenses.length === 0 ? (
+              <div className="text-center py-8 px-4 text-xs text-gray-500">No hay gastos registrados.</div>
+            ) : (
+              expenses.map((exp) => (
+                <div key={exp.id} className="p-3 flex items-center justify-between gap-3 text-xs">
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-center gap-1.5 mb-0.5">
+                      <span className="bg-white/5 px-1.5 py-0.5 rounded text-[10px] text-gray-300">{exp.category}</span>
+                      <span className="text-[10px] text-gray-500">{formatDate(exp.expenseDate)}</span>
+                    </div>
+                    <p className="font-medium text-white truncate">{exp.description}</p>
+                    <span className="text-[10px] text-gray-400">{exp.paymentMethod}</span>
+                  </div>
+                  <div className="flex items-center gap-2 shrink-0">
+                    <span className="font-bold text-red-400">-{formatMoney(exp.amount, currency)}</span>
+                    {isAdmin && (
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteExpense(exp.id)}
+                        className="text-red-400 hover:text-red-300 cursor-pointer p-1"
+                        title="Eliminar gasto"
+                      >
+                        <i className="fa-solid fa-trash"></i>
+                      </button>
+                    )}
+                  </div>
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto max-h-80">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-dark-border text-gray-400 bg-white/[0.02]">
@@ -404,10 +438,54 @@ export default function CashRegisterView() {
 
       {/* Historial de Cierres de Caja */}
       <div className="bg-dark-card border border-dark-border rounded-xl overflow-hidden">
-        <div className="px-5 py-4 border-b border-dark-border">
+        <div className="px-4 sm:px-5 py-3.5 border-b border-dark-border">
           <h3 className="text-sm font-bold text-white">Historial de Turnos y Arqueos</h3>
         </div>
-        <div className="overflow-x-auto">
+
+        {/* Vista móvil arqueos */}
+        <div className="md:hidden divide-y divide-dark-border">
+          {history.length === 0 ? (
+            <div className="text-center py-8 px-4 text-xs text-gray-500">Sin arqueos registrados todavía.</div>
+          ) : (
+            history.map((s) => (
+              <div key={s.id} className="p-3 flex flex-col gap-1.5 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <span className="font-bold text-white truncate">{s.openedBy}</span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                      s.status === 'abierta'
+                        ? 'bg-emerald-500/15 text-emerald-400'
+                        : 'bg-white/10 text-gray-300'
+                    }`}
+                  >
+                    {s.status === 'abierta' ? 'Abierta' : 'Cerrada'}
+                  </span>
+                </div>
+                <div className="text-[11px] text-gray-400">
+                  {formatDate(s.openedAt)} → {s.closedAt ? formatDate(s.closedAt) : 'En curso'}
+                </div>
+                <div className="grid grid-cols-3 gap-2 pt-1 text-[11px]">
+                  <div>
+                    <span className="text-gray-500 block">Esperado</span>
+                    <strong className="text-gray-200">{formatMoney(s.expectedCash, currency)}</strong>
+                  </div>
+                  <div>
+                    <span className="text-gray-500 block">Contado</span>
+                    <strong className="text-white">{s.countedCash !== null ? formatMoney(s.countedCash, currency) : '-'}</strong>
+                  </div>
+                  <div>
+                    <span className="text-gray-500 block">Diferencia</span>
+                    <strong className="text-brand-400">
+                      {s.difference === null ? '-' : s.difference === 0 ? '$ 0' : formatMoney(s.difference, currency)}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            ))
+          )}
+        </div>
+
+        <div className="hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-dark-border text-gray-400 bg-white/[0.02]">

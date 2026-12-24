@@ -4,6 +4,14 @@ import { useToast } from '../../context/ToastContext';
 import { useModal } from '../../context/ModalContext';
 import { formatMoney } from '../../utils/formatters';
 
+const STATUS_PRIORITY = { lista: 0, reparacion: 1, diagnostico: 2, recibida: 3 };
+const STATUS_LABEL = {
+  lista: '✅ Lista',
+  reparacion: '🔧 En Reparación',
+  diagnostico: '🔍 En Diagnóstico',
+  recibida: '📋 Recibida',
+};
+
 export default function PosView({ onPrintOrder, onPrintDirectSale }) {
   const { triggerPrint } = useModal();
   const handlePrintOrder = onPrintOrder || ((order) => triggerPrint('order', order));
@@ -39,14 +47,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
   const [paymentMethod, setPaymentMethod] = useState('Efectivo');
   const [cashReceived, setCashReceived] = useState('');
 
-  // Status priority for display ordering
-  const STATUS_PRIORITY = { lista: 0, reparacion: 1, diagnostico: 2, recibida: 3 };
-  const STATUS_LABEL = {
-    lista: '✅ Lista',
-    reparacion: '🔧 En Reparación',
-    diagnostico: '🔍 En Diagnóstico',
-    recibida: '📋 Recibida',
-  };
+  // Order priority labels moved above component for stable memoization
 
   const payableOrders = useMemo(() => {
     return workOrders
@@ -168,10 +169,10 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
 
   return (
     <section className="animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 mb-6">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 mb-4 sm:mb-6">
         <button
           type="button"
-          className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm rounded-lg transition-all cursor-pointer ${
+          className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
             posMode === 'order'
               ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
               : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
@@ -185,7 +186,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
         </button>
         <button
           type="button"
-          className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-4 py-2.5 text-sm rounded-lg transition-all cursor-pointer ${
+          className={`flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 px-3.5 py-2 sm:py-2.5 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
             posMode === 'direct'
               ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
               : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
@@ -195,13 +196,13 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
             setCashReceived('');
           }}
         >
-          <i className="fa-solid fa-cart-shopping"></i> Venta Directa de Mostrador (Repuestos)
+          <i className="fa-solid fa-cart-shopping"></i> Venta Directa de Mostrador
         </button>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 sm:gap-6">
         {/* PANEL IZQUIERDO */}
-        <div className="bg-dark-card border border-dark-border rounded-xl p-4 sm:p-6">
+        <div className="bg-dark-card border border-dark-border rounded-xl p-3.5 sm:p-6">
           {posMode === 'order' ? (
             <div>
               <h3 className="text-base font-bold text-white flex items-center gap-2 mb-4">
@@ -427,12 +428,12 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
               </div>
 
               {/* Qty + Add button */}
-              <div className="flex gap-3 mb-4 items-end">
-                <div className="w-28">
-                  <label className="block text-xs font-semibold text-gray-400 mb-1.5">Cantidad</label>
+              <div className="flex gap-2 sm:gap-3 mb-4 items-end">
+                <div className="w-20 sm:w-28">
+                  <label className="block text-xs font-semibold text-gray-400 mb-1.5">Cant.</label>
                   <input
                     type="number"
-                    className="w-full bg-white/[0.03] border border-dark-border rounded-xl px-3 py-2.5 text-gray-100 text-sm text-center focus:outline-none focus:border-brand-500 transition-all"
+                    className="w-full bg-white/[0.03] border border-dark-border rounded-xl px-2.5 py-2.5 text-gray-100 text-sm text-center focus:outline-none focus:border-brand-500 transition-all"
                     value={partQty}
                     min="1"
                     onChange={(e) => setPartQty(Math.max(1, parseInt(e.target.value) || 1))}
@@ -440,7 +441,7 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                 </div>
                 <button
                   type="button"
-                  className="flex-1 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-sm hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
+                  className="flex-1 h-10 rounded-xl bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold text-xs sm:text-sm hover:brightness-110 transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed shadow-md"
                   onClick={handleAddPartToCart}
                   disabled={!selectedPartId}
                 >
@@ -448,52 +449,81 @@ export default function PosView({ onPrintOrder, onPrintDirectSale }) {
                 </button>
               </div>
 
-              <div className="bg-black/30 p-3.5 rounded-lg border border-dark-border overflow-x-auto">
-                <table className="w-full text-left text-xs min-w-[320px]">
-                  <thead>
-                    <tr className="border-b border-white/10 text-gray-400">
-                      <th className="py-2">Repuesto</th>
-                      <th className="py-2">Cant.</th>
-                      <th className="py-2 text-right">Subtotal</th>
-                      <th className="py-2 text-center w-10">Quitar</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {cartItems.length === 0 ? (
-                      <tr>
-                        <td colSpan="4" className="text-center py-4 text-gray-500">
-                          Sin repuestos agregados aún.
-                        </td>
+              <div className="bg-black/30 p-3 sm:p-3.5 rounded-lg border border-dark-border">
+                {/* Móvil carrito */}
+                <div className="sm:hidden divide-y divide-white/5">
+                  {cartItems.length === 0 ? (
+                    <p className="text-center py-3 text-xs text-gray-500">Sin repuestos agregados aún.</p>
+                  ) : (
+                    cartItems.map((item, idx) => (
+                      <div key={idx} className="py-2 flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
+                          <p className="font-medium text-white truncate">{item.name}</p>
+                          <p className="text-[11px] text-gray-400">Cant: {item.qty} · {formatMoney(item.price, currency)}</p>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-bold text-brand-500">{formatMoney(item.qty * item.price, currency)}</span>
+                          <button
+                            type="button"
+                            className="text-red-400 hover:text-red-300 p-1 cursor-pointer"
+                            onClick={() => handleRemoveCartItem(idx)}
+                          >
+                            <i className="fa-solid fa-trash"></i>
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Escritorio carrito */}
+                <div className="hidden sm:block overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/10 text-gray-400">
+                        <th className="py-2">Repuesto</th>
+                        <th className="py-2">Cant.</th>
+                        <th className="py-2 text-right">Subtotal</th>
+                        <th className="py-2 text-center w-10">Quitar</th>
                       </tr>
-                    ) : (
-                      cartItems.map((item, idx) => (
-                        <tr key={idx} className="border-b border-white/5 text-gray-200">
-                          <td className="py-2 font-medium">{item.name}</td>
-                          <td className="py-2">{item.qty}</td>
-                          <td className="py-2 text-right font-bold text-brand-500">
-                            {formatMoney(item.qty * item.price, currency)}
-                          </td>
-                          <td className="py-2 text-center">
-                            <button
-                              type="button"
-                              className="text-red-400 hover:text-red-300 p-1 cursor-pointer"
-                              onClick={() => handleRemoveCartItem(idx)}
-                            >
-                              <i className="fa-solid fa-trash"></i>
-                            </button>
+                    </thead>
+                    <tbody>
+                      {cartItems.length === 0 ? (
+                        <tr>
+                          <td colSpan="4" className="text-center py-4 text-gray-500">
+                            Sin repuestos agregados aún.
                           </td>
                         </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
+                      ) : (
+                        cartItems.map((item, idx) => (
+                          <tr key={idx} className="border-b border-white/5 text-gray-200">
+                            <td className="py-2 font-medium">{item.name}</td>
+                            <td className="py-2">{item.qty}</td>
+                            <td className="py-2 text-right font-bold text-brand-500">
+                              {formatMoney(item.qty * item.price, currency)}
+                            </td>
+                            <td className="py-2 text-center">
+                              <button
+                                type="button"
+                                className="text-red-400 hover:text-red-300 p-1 cursor-pointer"
+                                onClick={() => handleRemoveCartItem(idx)}
+                              >
+                                <i className="fa-solid fa-trash"></i>
+                              </button>
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
             </div>
           )}
         </div>
 
         {/* PANEL DERECHO */}
-        <div className="bg-dark-card border border-dark-border rounded-xl p-4 sm:p-6">
+        <div className="bg-dark-card border border-dark-border rounded-xl p-3.5 sm:p-6">
           <h3 className="text-base font-bold text-white flex items-center gap-2 mb-4">
             <i className="fa-solid fa-receipt text-brand-500"></i> Detalle de Cobro
           </h3>

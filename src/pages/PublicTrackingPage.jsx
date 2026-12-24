@@ -96,7 +96,7 @@ export default function PublicTrackingPage() {
   const currency = result?.workshop?.currency || '$';
 
   return (
-    <div className="min-h-screen bg-[radial-gradient(circle_at_top,var(--nx-card)_0%,var(--nx-bg)_100%)] text-gray-100 p-4 sm:p-8">
+    <div className="min-h-screen bg-[radial-gradient(circle_at_top,var(--nx-card)_0%,var(--nx-bg)_100%)] text-gray-100 p-3 sm:p-8 overflow-x-hidden">
       <div className="max-w-3xl mx-auto">
         <div className="flex items-center justify-between mb-6 flex-wrap gap-3">
           <div className="flex items-center gap-3">
@@ -230,7 +230,18 @@ export default function PublicTrackingPage() {
                 Detalle de Trabajos y Repuestos
               </h3>
               <div className="bg-black/30 rounded-lg border border-dark-border overflow-hidden">
-                <table className="w-full text-left text-xs">
+                <div className="sm:hidden divide-y divide-white/5">
+                  {(result.order.items || []).map((i, idx) => (
+                    <div key={idx} className="p-3 flex items-center justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <p className="text-white font-medium truncate">{i.name}</p>
+                        <p className="text-[11px] text-gray-400">Cant: {i.qty}</p>
+                      </div>
+                      <span className="font-bold text-brand-400 shrink-0">{formatMoney(i.qty * i.price, currency)}</span>
+                    </div>
+                  ))}
+                </div>
+                <table className="hidden sm:table w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-white/10 text-gray-400">
                       <th className="px-4 py-2">Ítem</th>

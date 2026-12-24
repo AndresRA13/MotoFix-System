@@ -40,10 +40,10 @@ export default function DashboardView({ onViewDetail }) {
   }, [workOrders, sales]);
 
   return (
-    <section className="animate-in fade-in duration-300 space-y-6">
+    <section className="animate-in fade-in duration-300 space-y-4 sm:space-y-6">
 
       {/* ── ROW 1: Primary KPIs ── */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
         <MetricCard
           label="Órdenes Activas"
           value={metrics.activeOrdersCount}
@@ -99,7 +99,7 @@ export default function DashboardView({ onViewDetail }) {
 
       {/* ── ROW 2: Secondary KPIs (Oculto para mecánicos) ── */}
       {!isMecanico && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-4">
           <MetricCard
             label="Ingresos del Mes"
             value={formatMoney(metrics.monthRevenue, currency)}
@@ -140,27 +140,27 @@ export default function DashboardView({ onViewDetail }) {
       )}
 
       {/* ── ROW 3: Chart + Low Stock + Activity ── */}
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-3.5 sm:gap-6">
 
         {/* Chart */}
-        <div className="lg:col-span-1 bg-dark-card border border-dark-border rounded-xl p-5">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-4">
+        <div className="lg:col-span-1 bg-dark-card border border-dark-border rounded-xl p-3.5 sm:p-5">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-3 sm:mb-4">
             <i className="fa-solid fa-chart-bar text-brand-500"></i> Órdenes por Estado
           </h3>
           <StatusChart orders={workOrders} />
         </div>
 
         {/* Low Stock */}
-        <div className="bg-dark-card border border-dark-border rounded-xl p-5">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-4">
+        <div className="bg-dark-card border border-dark-border rounded-xl p-3.5 sm:p-5">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-3 sm:mb-4">
             <i className="fa-solid fa-circle-exclamation text-red-400"></i> Bajo Stock
           </h3>
           <LowStockList inventory={inventory} />
         </div>
 
         {/* Recent Activity */}
-        <div className="bg-dark-card border border-dark-border rounded-xl p-5">
-          <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-4">
+        <div className="bg-dark-card border border-dark-border rounded-xl p-3.5 sm:p-5">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2 mb-3 sm:mb-4">
             <i className="fa-solid fa-bolt text-brand-500"></i> Actividad Reciente
           </h3>
           <div className="space-y-2 overflow-y-auto max-h-64">

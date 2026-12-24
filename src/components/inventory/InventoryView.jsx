@@ -297,8 +297,81 @@ export default function InventoryView({
       </div>
 
       {subTab === 'parts' && (
-        <div className="w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
-          <table className="w-full border-collapse text-left text-sm min-w-[780px]">
+        <>
+          {/* Vista móvil repuestos */}
+          <div className="md:hidden bg-dark-card border border-dark-border rounded-xl divide-y divide-dark-border overflow-hidden">
+            {filteredParts.length === 0 ? (
+              <div className="text-center py-8 px-4 text-sm text-gray-500">
+                No hay repuestos registrados.
+              </div>
+            ) : (
+              filteredParts.map((p) => {
+                const isLow = p.stock <= p.minStock;
+                return (
+                  <div key={p.id} className="p-3 flex flex-col gap-2">
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap mb-0.5">
+                          <code className="bg-white/5 px-1.5 py-0.5 rounded text-brand-400 font-mono text-[10px]">{p.code}</code>
+                          <span className="bg-white/5 text-gray-300 px-1.5 py-0.5 rounded text-[10px] font-semibold">{p.category}</span>
+                        </div>
+                        <p className="font-bold text-white text-xs sm:text-sm truncate">{p.name}</p>
+                      </div>
+                      {isLow ? (
+                        <span className="text-red-400 font-bold inline-flex items-center gap-1 text-[10px] bg-red-500/10 border border-red-500/20 px-2 py-0.5 rounded shrink-0">
+                          <i className="fa-solid fa-triangle-exclamation"></i> {p.stock}/{p.minStock}
+                        </span>
+                      ) : (
+                        <span className="text-emerald-400 font-semibold inline-flex items-center gap-1 text-[10px] bg-emerald-500/10 px-2 py-0.5 rounded shrink-0">
+                          Stock: {p.stock}
+                        </span>
+                      )}
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <div className="flex items-center gap-2 text-xs">
+                        <span className="font-black text-brand-500">{formatMoney(p.sellPrice, currency)}</span>
+                        {isAdmin && (
+                          <span className="text-[11px] text-gray-400">Costo: {formatMoney(p.costPrice, currency)}</span>
+                        )}
+                      </div>
+                      {canEditCatalog && (
+                        <div className="flex items-center gap-1.5 shrink-0">
+                          <button
+                            className="w-7.5 h-7.5 rounded-lg bg-blue-500/15 border border-blue-500/30 text-blue-400 flex items-center justify-center cursor-pointer"
+                            onClick={() => setAdjustTarget(p)}
+                            title="Ajuste rápido"
+                          >
+                            <i className="fa-solid fa-sliders text-xs"></i>
+                          </button>
+                          <button
+                            className="w-7.5 h-7.5 rounded-lg bg-white/5 border border-dark-border text-gray-400 hover:text-white flex items-center justify-center cursor-pointer"
+                            onClick={() => handleEditPart(p.id)}
+                            title="Editar"
+                          >
+                            <i className="fa-solid fa-pen text-xs"></i>
+                          </button>
+                          {isAdmin && (
+                            <button
+                              className="w-7.5 h-7.5 rounded-lg bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center cursor-pointer"
+                              onClick={() => handleDeletePart(p.id, p.name)}
+                              title="Eliminar"
+                            >
+                              <i className="fa-solid fa-trash text-xs"></i>
+                            </button>
+                          )}
+                        </div>
+                      )}
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          {/* Vista escritorio repuestos */}
+          <div className="hidden md:block w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
+            <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr>
                 <th className="bg-white/[0.02] text-gray-400 font-bold uppercase text-xs tracking-wider px-5 py-4 border-b border-dark-border">Código</th>
@@ -388,13 +461,54 @@ export default function InventoryView({
                 })
               )}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </>
       )}
 
       {subTab === 'services' && (
-        <div className="w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
-          <table className="w-full border-collapse text-left text-sm min-w-[550px]">
+        <>
+          {/* Vista móvil servicios */}
+          <div className="md:hidden bg-dark-card border border-dark-border rounded-xl divide-y divide-dark-border overflow-hidden">
+            {filteredServices.length === 0 ? (
+              <div className="text-center py-8 px-4 text-sm text-gray-500">
+                No hay servicios registrados en tarifario.
+              </div>
+            ) : (
+              filteredServices.map((s) => (
+                <div key={s.id} className="p-3 flex items-center justify-between gap-3">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-bold text-white text-xs sm:text-sm truncate">{s.name}</p>
+                    <p className="text-[11px] text-gray-400 truncate">{s.description || 'Sin descripción'}</p>
+                    <span className="font-black text-brand-500 text-xs mt-1 inline-block">{formatMoney(s.price, currency)}</span>
+                  </div>
+                  {canEditCatalog && (
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      <button
+                        className="w-8 h-8 rounded-lg bg-white/5 border border-dark-border text-gray-400 hover:text-white flex items-center justify-center cursor-pointer"
+                        onClick={() => handleEditService(s.id)}
+                        title="Editar"
+                      >
+                        <i className="fa-solid fa-pen text-xs"></i>
+                      </button>
+                      {isAdmin && (
+                        <button
+                          className="w-8 h-8 rounded-lg bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center cursor-pointer"
+                          onClick={() => handleDeleteService(s.id, s.name)}
+                          title="Eliminar"
+                        >
+                          <i className="fa-solid fa-trash text-xs"></i>
+                        </button>
+                      )}
+                    </div>
+                  )}
+                </div>
+              ))
+            )}
+          </div>
+
+          <div className="hidden md:block w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
+            <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr>
                 <th className="bg-white/[0.02] text-gray-400 font-bold uppercase text-xs tracking-wider px-5 py-4 border-b border-dark-border">Servicio</th>
@@ -444,16 +558,17 @@ export default function InventoryView({
                 ))
               )}
             </tbody>
-          </table>
-        </div>
+            </table>
+          </div>
+        </>
       )}
 
       {subTab === 'kardex' && (
         <div className="bg-dark-card border border-dark-border rounded-xl overflow-hidden">
-          <div className="px-5 py-4 border-b border-dark-border flex flex-wrap items-center justify-between gap-3">
-            <h3 className="text-sm font-bold text-white">Kardex — Movimientos de Inventario</h3>
+          <div className="px-4 sm:px-5 py-3.5 border-b border-dark-border flex flex-wrap items-center justify-between gap-2.5">
+            <h3 className="text-sm font-bold text-white">Kardex — Movimientos</h3>
             <select
-              className="bg-dark-bg border border-dark-border rounded-lg px-3 py-1.5 text-xs text-gray-200"
+              className="bg-dark-bg border border-dark-border rounded-lg px-3 py-1.5 text-xs text-gray-200 w-full sm:w-auto"
               value={kardexPartFilter}
               onChange={(e) => setKardexPartFilter(e.target.value)}
             >
@@ -465,7 +580,45 @@ export default function InventoryView({
               ))}
             </select>
           </div>
-          <div className="overflow-x-auto">
+
+          {/* Vista móvil kardex */}
+          <div className="md:hidden divide-y divide-dark-border">
+            {filteredMovements.length === 0 ? (
+              <div className="text-center py-8 px-4 text-xs text-gray-500">Sin movimientos registrados.</div>
+            ) : (
+              filteredMovements.map((m) => {
+                const part = partById[m.partId];
+                const badge = MOVEMENT_BADGES[m.movementType] || {
+                  label: m.movementType,
+                  cls: 'bg-white/10 text-gray-300 border-white/10'
+                };
+                return (
+                  <div key={m.id} className="p-3 flex flex-col gap-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-semibold text-white truncate">
+                        {part ? `${part.code} · ${part.name}` : m.partId}
+                      </span>
+                      <span className={`font-black shrink-0 ${m.qtyChange > 0 ? 'text-emerald-400' : 'text-red-400'}`}>
+                        {m.qtyChange > 0 ? `+${m.qtyChange}` : m.qtyChange}
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`px-2 py-0.5 rounded border font-bold text-[10px] ${badge.cls}`}>{badge.label}</span>
+                      <span className="font-mono text-[11px] text-gray-300">
+                        {m.stockBefore} → <strong className="text-white">{m.stockAfter}</strong>
+                      </span>
+                    </div>
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-gray-400">
+                      <span className="truncate">{m.note}</span>
+                      <span className="shrink-0">{formatDate(m.createdAt)}</span>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
                 <tr className="border-b border-dark-border text-gray-400 bg-white/[0.02]">
@@ -702,10 +855,32 @@ export default function InventoryView({
 
           {/* Historial de Compras */}
           <div className="bg-dark-card border border-dark-border rounded-xl overflow-hidden">
-            <div className="px-5 py-3.5 border-b border-dark-border">
+            <div className="px-4 sm:px-5 py-3.5 border-b border-dark-border">
               <h3 className="text-sm font-bold text-white">Historial de Compras a Proveedores</h3>
             </div>
-            <div className="overflow-x-auto">
+
+            {/* Vista móvil compras */}
+            <div className="md:hidden divide-y divide-dark-border">
+              {purchases.length === 0 ? (
+                <div className="text-center py-6 px-4 text-xs text-gray-500">No hay compras registradas aún.</div>
+              ) : (
+                purchases.map((pur) => (
+                  <div key={pur.id} className="p-3 flex flex-col gap-1.5 text-xs">
+                    <div className="flex items-center justify-between gap-2">
+                      <span className="font-mono text-brand-400 font-bold">{pur.invoiceNumber || pur.id}</span>
+                      <span className="font-bold text-emerald-400">{formatMoney(pur.totalAmount, currency)}</span>
+                    </div>
+                    <p className="text-white font-medium">{supplierById[pur.supplierId]?.name || 'Proveedor General'}</p>
+                    <p className="text-[11px] text-gray-400 line-clamp-2">
+                      {(pur.items || []).map((i) => `${i.name} (${i.qty})`).join(', ')}
+                    </p>
+                    <span className="text-[10px] text-gray-500">{formatDate(pur.purchaseDate)}</span>
+                  </div>
+                ))
+              )}
+            </div>
+
+            <div className="hidden md:block overflow-x-auto">
               <table className="w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-dark-border text-gray-400 bg-white/[0.02]">

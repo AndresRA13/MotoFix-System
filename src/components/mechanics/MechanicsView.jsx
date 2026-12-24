@@ -54,8 +54,50 @@ export default function MechanicsView({ onOpenAddMechanic, onOpenEditMechanic })
         </button>
       </div>
 
-      <div className="w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
-        <table className="w-full border-collapse text-left text-sm min-w-[550px]">
+      {/* Vista móvil mecánicos */}
+      <div className="md:hidden bg-dark-card border border-dark-border rounded-xl divide-y divide-dark-border overflow-hidden">
+        {filteredMechanics.length === 0 ? (
+          <div className="text-center py-8 px-4 text-sm text-gray-500">
+            No hay mecánicos registrados.
+          </div>
+        ) : (
+          filteredMechanics.map((m) => (
+            <div key={m.id} className="p-3 flex items-center justify-between gap-3">
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <p className="font-bold text-white text-sm truncate">{m.name}</p>
+                  <span className="font-bold text-emerald-400 text-xs">{m.commissionRate ?? 40}%</span>
+                </div>
+                <div className="flex items-center gap-2 mt-1 flex-wrap text-xs">
+                  <span className="bg-brand-500/15 text-brand-400 px-2 py-0.5 rounded text-[10px] font-semibold border border-brand-500/30">
+                    {m.specialty || 'General'}
+                  </span>
+                  {m.phone && <span className="text-gray-400 text-[11px]">{m.phone}</span>}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5 shrink-0">
+                <button
+                  className="w-8 h-8 rounded-lg bg-white/5 border border-dark-border text-gray-400 hover:text-white flex items-center justify-center cursor-pointer"
+                  onClick={() => handleEdit(m.id)}
+                  title="Editar"
+                >
+                  <i className="fa-solid fa-pen text-xs"></i>
+                </button>
+                <button
+                  className="w-8 h-8 rounded-lg bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center cursor-pointer"
+                  onClick={() => handleDelete(m.id, m.name)}
+                  title="Eliminar"
+                >
+                  <i className="fa-solid fa-trash text-xs"></i>
+                </button>
+              </div>
+            </div>
+          ))
+        )}
+      </div>
+
+      <div className="hidden md:block w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
+        <table className="w-full border-collapse text-left text-sm">
           <thead>
             <tr>
               <th className="bg-white/[0.02] text-gray-400 font-bold uppercase text-xs tracking-wider px-5 py-4 border-b border-dark-border">Nombre del Mecánico</th>

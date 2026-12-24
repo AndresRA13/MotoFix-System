@@ -83,7 +83,7 @@ export default function StatusChart({ orders }) {
   }, [orders, isLight]);
 
   return (
-    <div style={{ height: '260px', position: 'relative' }}>
+    <div className="h-[210px] sm:h-[260px] relative">
       <canvas ref={canvasRef}></canvas>
     </div>
   );

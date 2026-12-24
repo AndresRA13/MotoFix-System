@@ -198,9 +198,9 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
   };
 
   return (
-    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[1000] flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div className="bg-dark-card border border-dark-border rounded-xl w-full max-w-3xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-        <div className="p-5 px-6 border-b border-dark-border flex items-center justify-between gap-2 flex-wrap">
+    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[1000] flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200">
+      <div className="bg-dark-card border border-dark-border rounded-xl w-full max-w-3xl max-h-[94vh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+        <div className="p-3.5 sm:p-5 sm:px-6 border-b border-dark-border flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2.5 flex-wrap">
             <h3 className="text-base font-bold text-white flex items-center gap-2">
               <i className="fa-solid fa-wrench text-brand-500"></i> Orden #{order.orderNumber}
@@ -229,7 +229,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
           </button>
         </div>
 
-        <div className="p-6 overflow-y-auto flex-1 space-y-5">
+        <div className="p-3.5 sm:p-6 overflow-y-auto flex-1 space-y-4 sm:space-y-5">
           <div className="flex justify-between items-center bg-white/[0.02] p-3.5 px-4 rounded-lg border border-dark-border flex-wrap gap-2">
             <div className="flex items-center gap-3">
               <PlateBadge plate={vehicle.plate} />
@@ -320,7 +320,23 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
               DETALLE DE REPUESTOS Y MANO DE OBRA:
             </h4>
             <div className="bg-black/30 rounded-lg border border-dark-border overflow-hidden">
-              <table className="w-full text-left text-xs">
+              {/* Móvil detalle ítems */}
+              <div className="sm:hidden divide-y divide-white/5">
+                {!order.items || order.items.length === 0 ? (
+                  <p className="text-center py-4 text-xs text-gray-500">Sin ítems asignados</p>
+                ) : (
+                  order.items.map((i, idx) => (
+                    <div key={idx} className="p-3 flex items-center justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <p className="font-medium text-white truncate">{i.name}</p>
+                        <p className="text-[11px] text-gray-400">{i.qty} × {formatMoney(i.price, currency)}</p>
+                      </div>
+                      <span className="font-bold text-brand-500 shrink-0">{formatMoney(i.qty * i.price, currency)}</span>
+                    </div>
+                  ))
+                )}
+              </div>
+              <table className="hidden sm:table w-full text-left text-xs">
                 <thead>
                   <tr className="border-b border-white/10 text-gray-400 bg-white/[0.02]">
                     <th className="px-4 py-2.5">Descripción</th>
@@ -436,7 +452,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
                 </select>
                 <input
                   type="text"
-                  className="bg-white/[0.03] border border-dark-border rounded-lg px-2.5 py-1.5 text-xs text-white w-40"
+                  className="bg-white/[0.03] border border-dark-border rounded-lg px-2.5 py-1.5 text-xs text-white flex-1 sm:flex-none sm:w-40 min-w-0"
                   placeholder="Descripción breve..."
                   value={photoCaption}
                   onChange={(e) => setPhotoCaption(e.target.value)}
@@ -495,7 +511,7 @@ export default function OrderDetailModal({ isOpen, onClose, orderId, onPrintOrde
           )}
         </div>
 
-        <div className="p-4 px-6 border-t border-dark-border flex items-center justify-between gap-3 bg-black/20 flex-wrap">
+        <div className="p-3 sm:p-4 sm:px-6 border-t border-dark-border flex items-center justify-between gap-2 sm:gap-3 bg-black/20 flex-wrap">
           <div className="flex items-center gap-2 flex-wrap">
             <button
               type="button"

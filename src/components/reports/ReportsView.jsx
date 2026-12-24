@@ -42,19 +42,19 @@ const toInput = (d) => d.toISOString().slice(0, 10);
 /* ─── Stat KPI card ─────────────────────────────────────────────────── */
 function StatCard({ label, value, sub, color, bg, icon }) {
   return (
-    <div className={`relative overflow-hidden rounded-2xl border p-4 sm:p-5 flex flex-col gap-2 group hover:-translate-y-0.5 transition-all duration-200 ${bg}`}>
+    <div className={`relative overflow-hidden rounded-2xl border p-3 sm:p-5 flex flex-col gap-1.5 sm:gap-2 group hover:-translate-y-0.5 transition-all duration-200 min-w-0 ${bg}`}>
       {/* glow blob */}
       <div className={`absolute -top-6 -right-6 w-20 h-20 rounded-full blur-2xl opacity-20 group-hover:opacity-30 transition-opacity ${color.replace('text-','bg-')}`}></div>
 
-      <div className="flex items-start justify-between gap-2">
-        <span className="text-[10px] font-black uppercase tracking-widest text-gray-400 leading-tight">{label}</span>
-        <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${color.replace('text-','bg-').replace('400','500/15')}`}>
+      <div className="flex items-start justify-between gap-1.5">
+        <span className="text-[10px] font-black uppercase tracking-wider text-gray-400 leading-tight truncate">{label}</span>
+        <div className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center shrink-0 ${color.replace('text-','bg-').replace('400','500/15')}`}>
           <i className={`fa-solid ${icon} text-xs ${color}`}></i>
         </div>
       </div>
 
-      <p className={`text-xl sm:text-2xl font-black leading-none ${color}`}>{value}</p>
-      {sub && <p className="text-[11px] text-gray-500 leading-tight">{sub}</p>}
+      <p className={`text-base sm:text-2xl font-black leading-none truncate ${color}`}>{value}</p>
+      {sub && <p className="text-[10px] sm:text-[11px] text-gray-500 leading-tight truncate">{sub}</p>}
     </div>
   );
 }
@@ -395,7 +395,38 @@ export default function ReportsView() {
         <div className="bg-dark-card border border-dark-border rounded-2xl overflow-hidden">
           <SectionHeader icon="fa-list-check" iconColor="text-brand-400"
             title="Órdenes Cobradas en el Período" count={stats.periodOrders.length} />
-          <div className="overflow-x-auto">
+
+          {/* Vista móvil órdenes cobradas */}
+          <div className="md:hidden divide-y divide-dark-border">
+            {stats.periodOrders.map((o) => {
+              const v = getVehicleById(o.vehicleId) || {};
+              const c = getClientById(o.clientId) || {};
+              return (
+                <div key={o.id} className="p-3 flex flex-col gap-1.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 min-w-0">
+                      <span className="font-black text-white">#{o.orderNumber}</span>
+                      <span className="bg-brand-500/10 border border-brand-500/25 text-brand-400 font-bold px-1.5 py-0.5 rounded text-[10px] shrink-0">
+                        {v.plate || '—'}
+                      </span>
+                      <span className="text-gray-200 font-medium truncate">{c.name || '—'}</span>
+                    </div>
+                    <span className="font-black text-brand-400 shrink-0">{formatMoney(o.totalAmount, currency)}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2 text-[11px] text-gray-400">
+                    <span className="truncate">{o.mechanicName || '—'} · {o.paymentMethod || 'Efectivo'}</span>
+                    <span className="shrink-0">{formatDate(o.deliveryDate || o.entryDate)}</span>
+                  </div>
+                </div>
+              );
+            })}
+            <div className="p-3 bg-brand-500/5 flex items-center justify-between text-xs font-black">
+              <span className="text-gray-400 uppercase tracking-wider">Total Período</span>
+              <span className="text-brand-400">{formatMoney(stats.orderRevenue, currency)}</span>
+            </div>
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[600px]">
               <thead>
                 <tr className="border-b border-dark-border">
@@ -446,7 +477,31 @@ export default function ReportsView() {
         <div className="bg-dark-card border border-dark-border rounded-2xl overflow-hidden">
           <SectionHeader icon="fa-cart-shopping" iconColor="text-blue-400"
             title="Ventas Directas en el Período" count={stats.periodSales.length} />
-          <div className="overflow-x-auto">
+
+          {/* Vista móvil ventas directas */}
+          <div className="md:hidden divide-y divide-dark-border">
+            {stats.periodSales.map((s) => (
+              <div key={s.id} className="p-3 flex flex-col gap-1 text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-1.5 min-w-0">
+                    <span className="font-black text-white">#{s.saleNumber}</span>
+                    <span className="text-gray-200 font-medium truncate">{s.clientName || 'Mostrador'}</span>
+                  </div>
+                  <span className="font-black text-blue-400 shrink-0">{formatMoney(s.totalAmount, currency)}</span>
+                </div>
+                <div className="flex items-center justify-between gap-2 text-[11px] text-gray-400">
+                  <span>{s.paymentMethod || 'Efectivo'} · {(s.items || []).length} ítems</span>
+                  <span>{formatDate(s.date)}</span>
+                </div>
+              </div>
+            ))}
+            <div className="p-3 bg-blue-500/5 flex items-center justify-between text-xs font-black">
+              <span className="text-gray-400 uppercase tracking-wider">Total Período</span>
+              <span className="text-blue-400">{formatMoney(stats.salesRevenue, currency)}</span>
+            </div>
+          </div>
+
+          <div className="hidden md:block overflow-x-auto">
             <table className="w-full text-left text-xs min-w-[480px]">
               <thead>
                 <tr className="border-b border-dark-border">
@@ -529,7 +584,25 @@ export default function ReportsView() {
                 title="Liquidación de Comisiones por Mecánico"
                 count={financialSummary.mechanicCommissions.length}
               />
-              <div className="overflow-x-auto">
+
+              {/* Vista móvil comisiones */}
+              <div className="md:hidden divide-y divide-dark-border">
+                {financialSummary.mechanicCommissions.map((m, idx) => (
+                  <div key={idx} className="p-3 flex items-center justify-between gap-2 text-xs">
+                    <div className="min-w-0">
+                      <p className="font-bold text-white truncate">{m.mechanicName}</p>
+                      <p className="text-[11px] text-gray-400">
+                        {m.ordersCount} órd. · MO: {formatMoney(m.laborRevenue, currency)} ({m.commissionRate}%)
+                      </p>
+                    </div>
+                    <span className="font-black text-emerald-400 shrink-0">
+                      {formatMoney(m.commissionAmount, currency)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="hidden md:block overflow-x-auto">
                 <table className="w-full text-left text-xs">
                   <thead>
                     <tr className="border-b border-dark-border text-gray-400 bg-white/[0.015]">

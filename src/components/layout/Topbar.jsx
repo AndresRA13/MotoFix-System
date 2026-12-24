@@ -254,7 +254,7 @@ export default function Topbar({ onOpenNewOrder, onToggleMenu, isCollapsed, onTo
   const logoSrc = settings?.logoUrl ? resolveAssetUrl(settings.logoUrl) : '/assets/img/next-store.svg';
 
   return (
-    <header className="h-[68px] sm:h-[72px] bg-dark-card/90 backdrop-blur-md border-b border-dark-border px-4 sm:px-6 lg:px-8 flex items-center justify-between sticky top-0 z-[90]">
+    <header className="h-[58px] sm:h-[72px] bg-dark-card/90 backdrop-blur-md border-b border-dark-border px-3 sm:px-6 lg:px-8 flex items-center justify-between gap-2 sticky top-0 z-[90]">
       {/* Botón Menú + Título */}
       <div className="flex items-center gap-3 min-w-0">
         <button
@@ -326,7 +326,7 @@ export default function Topbar({ onOpenNewOrder, onToggleMenu, isCollapsed, onTo
           </button>
 
           {notifOpen && (
-            <div className="absolute right-0 mt-2.5 w-80 sm:w-96 bg-dark-card border border-dark-border rounded-2xl shadow-2xl overflow-hidden z-[150] animate-in fade-in zoom-in-95 duration-150">
+            <div className="fixed inset-x-3 top-[62px] sm:inset-x-auto sm:top-auto sm:absolute sm:right-0 sm:mt-2.5 sm:w-96 bg-dark-card border border-dark-border rounded-2xl shadow-2xl overflow-hidden z-[150] animate-in fade-in zoom-in-95 duration-150">
               <div className="px-4 py-3 border-b border-dark-border flex items-center justify-between gap-2">
                 <div className="flex items-center gap-2">
                   <span className="text-sm font-bold text-white">Notificaciones</span>
@@ -424,7 +424,7 @@ export default function Topbar({ onOpenNewOrder, onToggleMenu, isCollapsed, onTo
           </button>
 
           {profileOpen && (
-            <div className="absolute right-0 mt-2.5 w-64 bg-dark-card border border-dark-border rounded-2xl shadow-2xl p-2 z-[150] animate-in fade-in zoom-in-95 duration-150">
+            <div className="absolute right-0 mt-2.5 w-60 sm:w-64 max-w-[calc(100vw-1.5rem)] bg-dark-card border border-dark-border rounded-2xl shadow-2xl p-2 z-[150] animate-in fade-in zoom-in-95 duration-150">
               {/* Encabezado del Perfil */}
               <div className="flex items-center gap-3 px-2.5 py-2.5 mb-1 border-b border-dark-border/70">
                 <div className="w-9 h-9 rounded-xl bg-black/30 border border-dark-border flex items-center justify-center overflow-hidden p-1.5 shrink-0">

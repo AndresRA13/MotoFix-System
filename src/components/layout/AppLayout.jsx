@@ -77,7 +77,7 @@ export default function AppLayout() {
   } = useModal();
 
   return (
-    <div className="min-h-screen bg-dark-bg text-gray-100 font-sans flex">
+    <div className="min-h-screen bg-dark-bg text-gray-100 font-sans flex overflow-x-hidden">
       {/* Menú lateral abrible en escritorio / cajón deslizable en móvil */}
       <Sidebar
         isOpen={mobileMenuOpen}
@@ -88,7 +88,7 @@ export default function AppLayout() {
 
       {/* Área principal adaptativa al ancho del sidebar */}
       <main
-        className={`flex-1 ml-0 flex flex-col min-w-0 transition-all duration-300 ${
+        className={`flex-1 ml-0 flex flex-col min-w-0 max-w-full overflow-x-hidden transition-all duration-300 ${
           isCollapsed ? 'lg:ml-[76px]' : 'lg:ml-[264px]'
         }`}
       >
@@ -98,7 +98,7 @@ export default function AppLayout() {
           onToggleCollapse={toggleCollapse}
         />
 
-        <div className="p-3 sm:p-6 lg:p-8 flex-1 min-w-0">
+        <div className="p-2.5 sm:p-5 lg:p-8 flex-1 min-w-0">
           <Outlet />
         </div>
       </main>

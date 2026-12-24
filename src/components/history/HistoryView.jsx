@@ -4,7 +4,7 @@ import StatusBadge from '../common/StatusBadge';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
 import { useModal } from '../../context/ModalContext';
-import { formatMoney, formatDate } from '../../utils/formatters';
+import { formatMoney } from '../../utils/formatters';
 import { sendOrderWhatsApp } from '../../utils/whatsapp';
 
 export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectSale }) {
@@ -111,37 +111,37 @@ export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectS
 
   return (
     <section className="animate-in fade-in duration-300">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-6 gap-4">
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between mb-4 sm:mb-6 gap-2.5 sm:gap-4">
+        <div className="grid grid-cols-2 sm:flex items-center gap-2 sm:gap-3 w-full sm:w-auto">
           <button
             type="button"
-            className={`inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
               historyMode === 'orders'
                 ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
                 : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
             }`}
             onClick={() => setHistoryMode('orders')}
           >
-            <i className="fa-solid fa-wrench"></i> Motos Entregadas & Cobradas
+            <i className="fa-solid fa-wrench"></i> <span className="truncate">Órdenes Entregadas</span>
           </button>
           <button
             type="button"
-            className={`inline-flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
+            className={`inline-flex items-center justify-center gap-1.5 px-2.5 sm:px-4 py-2 text-xs sm:text-sm rounded-lg transition-all cursor-pointer ${
               historyMode === 'direct'
                 ? 'bg-gradient-to-br from-brand-500 to-brand-600 text-white font-bold shadow-md'
                 : 'bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10'
             }`}
             onClick={() => setHistoryMode('direct')}
           >
-            <i className="fa-solid fa-cart-shopping"></i> Ventas Directas de Mostrador
+            <i className="fa-solid fa-cart-shopping"></i> <span className="truncate">Ventas Mostrador</span>
           </button>
         </div>
 
-        <div className="relative w-full sm:w-auto sm:min-w-[280px] flex-1 max-w-md">
+        <div className="relative w-full sm:w-auto sm:min-w-[260px] flex-1 max-w-md">
           <i className="fa-solid fa-magnifying-glass absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-500"></i>
           <input
             type="text"
-            className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
+            className="w-full bg-white/[0.03] border border-dark-border rounded-lg pl-10 pr-4 py-2 sm:py-2.5 text-gray-100 text-sm focus:outline-none focus:border-brand-500 placeholder:text-gray-500"
             placeholder="Buscar en historial..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
@@ -150,7 +150,79 @@ export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectS
       </div>
 
       {historyMode === 'orders' ? (
-        <div className="w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
+        <>
+          {/* Vista móvil órdenes historial */}
+          <div className="md:hidden bg-dark-card border border-dark-border rounded-xl divide-y divide-dark-border overflow-hidden">
+            {filteredDeliveredOrders.length === 0 ? (
+              <div className="text-center py-8 px-4 text-sm text-gray-500">
+                No hay órdenes en el historial de entregadas.
+              </div>
+            ) : (
+              filteredDeliveredOrders.map((o) => {
+                const vehicle = getVehicleById(o.vehicleId) || {};
+                const client = getClientById(o.clientId) || {};
+                const dateObj = o.deliveryDate || o.entryDate ? new Date(o.deliveryDate || o.entryDate) : null;
+                const dateText = dateObj
+                  ? dateObj.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: '2-digit' })
+                  : '-';
+
+                return (
+                  <div key={o.id} className="p-3 flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 min-w-0">
+                        <span className="font-mono font-black text-brand-500 text-xs bg-brand-500/10 border border-brand-500/25 px-1.5 py-0.5 rounded shrink-0">
+                          #{o.orderNumber}
+                        </span>
+                        <PlateBadge plate={vehicle.plate} />
+                        <span className="text-[11px] text-gray-400 truncate">
+                          {vehicle.brand || ''} {vehicle.model || ''}
+                        </span>
+                      </div>
+                      <StatusBadge status={o.status} />
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 text-[11px] text-gray-400">
+                      <span className="truncate text-gray-200 font-medium">
+                        {client.name || 'Cliente'} · {o.paymentMethod || 'Efectivo'}
+                      </span>
+                      <span className="shrink-0">{dateText}</span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <span className={`font-black text-xs ${o.status === 'cancelada' ? 'text-gray-500 line-through' : 'text-emerald-400'}`}>
+                        {formatMoney(o.totalAmount, currency)}
+                      </span>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          className="w-8 h-8 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center cursor-pointer"
+                          onClick={() => handleWhatsApp(o)}
+                          title="WhatsApp"
+                        >
+                          <i className="fa-brands fa-whatsapp text-xs"></i>
+                        </button>
+                        <button
+                          className="w-8 h-8 rounded-lg bg-white/5 border border-dark-border text-gray-400 hover:text-white flex items-center justify-center cursor-pointer"
+                          onClick={() => handleViewDetail(o.id)}
+                          title="Ver Detalle"
+                        >
+                          <i className="fa-solid fa-eye text-xs"></i>
+                        </button>
+                        <button
+                          className="w-8 h-8 rounded-lg bg-white/5 border border-dark-border text-gray-400 hover:text-white flex items-center justify-center cursor-pointer"
+                          onClick={() => handlePrintOrder(o)}
+                          title="Reimprimir"
+                        >
+                          <i className="fa-solid fa-print text-xs"></i>
+                        </button>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden md:block w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr>
@@ -298,9 +370,84 @@ export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectS
               )}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       ) : (
-        <div className="w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
+        <>
+          {/* Vista móvil ventas directas */}
+          <div className="md:hidden bg-dark-card border border-dark-border rounded-xl divide-y divide-dark-border overflow-hidden">
+            {filteredDirectSales.length === 0 ? (
+              <div className="text-center py-8 px-4 text-sm text-gray-500">
+                No hay ventas directas registradas en el historial.
+              </div>
+            ) : (
+              filteredDirectSales.map((s) => {
+                const itemsSummary = (s.items || []).map((i) => `${i.name} (${i.qty})`).join(', ');
+                const isCancelled = s.isCancelled || s.status === 'anulada';
+                const dateObj = s.date ? new Date(s.date) : null;
+                const dateText = dateObj
+                  ? dateObj.toLocaleDateString('es-CO', { day: '2-digit', month: 'short', year: '2-digit' })
+                  : '-';
+
+                return (
+                  <div key={s.id} className="p-3 flex flex-col gap-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-2 min-w-0">
+                        <span className="font-mono font-black text-blue-400 text-xs bg-blue-500/10 border border-blue-500/25 px-1.5 py-0.5 rounded shrink-0">
+                          #{s.saleNumber}
+                        </span>
+                        <span className="text-xs font-semibold text-white truncate">
+                          {s.clientName || 'Cliente Mostrador'}
+                        </span>
+                      </div>
+                      {isCancelled ? (
+                        <span className="bg-red-500/10 border border-red-500/25 text-red-400 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0">
+                          Anulada
+                        </span>
+                      ) : (
+                        <span className="bg-emerald-500/10 border border-emerald-500/25 text-emerald-400 px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0">
+                          Completada
+                        </span>
+                      )}
+                    </div>
+
+                    <p className="text-[11px] text-gray-400 line-clamp-2">
+                      {itemsSummary || 'Sin ítems'}
+                    </p>
+
+                    <div className="flex items-center justify-between gap-2 pt-0.5">
+                      <div className="flex items-center gap-2 text-[11px]">
+                        <span className={isCancelled ? 'line-through text-red-400 font-bold' : 'text-emerald-400 font-black text-xs'}>
+                          {formatMoney(s.totalAmount, currency)}
+                        </span>
+                        <span className="text-gray-500">· {s.paymentMethod || 'Efectivo'} · {dateText}</span>
+                      </div>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <button
+                          className="w-8 h-8 rounded-lg bg-white/5 border border-dark-border text-gray-400 hover:text-white flex items-center justify-center cursor-pointer"
+                          onClick={() => handlePrintDirectSale(s)}
+                          title="Reimprimir"
+                        >
+                          <i className="fa-solid fa-print text-xs"></i>
+                        </button>
+                        {!isCancelled && (
+                          <button
+                            className="w-8 h-8 rounded-lg bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center cursor-pointer"
+                            onClick={() => handleCancelSale(s.id)}
+                            title="Anular Venta"
+                          >
+                            <i className="fa-solid fa-rotate-left text-xs"></i>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+
+          <div className="hidden md:block w-full overflow-x-auto bg-dark-card border border-dark-border rounded-xl">
           <table className="w-full border-collapse text-left text-sm">
             <thead>
               <tr>
@@ -445,7 +592,8 @@ export default function HistoryView({ onViewDetail, onPrintOrder, onPrintDirectS
               )}
             </tbody>
           </table>
-        </div>
+          </div>
+        </>
       )}
     </section>
   );

@@ -1,10 +1,26 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState } from 'react';
 import { useData } from '../../context/DataContext';
 import { useToast } from '../../context/ToastContext';
 import { formatMoney } from '../../utils/formatters';
 
 export default function NewOrderModal({
   isOpen,
+  onClose,
+  editingOrderId,
+  onOpenQuickMechanic
+}) {
+  if (!isOpen) return null;
+  return (
+    <NewOrderModalContent
+      key={editingOrderId || 'new'}
+      onClose={onClose}
+      editingOrderId={editingOrderId}
+      onOpenQuickMechanic={onOpenQuickMechanic}
+    />
+  );
+}
+
+function NewOrderModalContent({
   onClose,
   editingOrderId,
   onOpenQuickMechanic
@@ -22,91 +38,51 @@ export default function NewOrderModal({
   const { showToast } = useToast();
 
   const currency = settings?.currency || '$';
+  const editingOrder = editingOrderId ? workOrders.find((o) => o.id === editingOrderId) : null;
+  const editingClient = editingOrder ? getClientById(editingOrder.clientId) || {} : {};
+  const editingVehicle = editingOrder ? getVehicleById(editingOrder.vehicleId) || {} : {};
 
   // Form State
-  const [doc, setDoc] = useState('');
-  const [clientName, setClientName] = useState('');
-  const [phone, setPhone] = useState('');
-  const [plate, setPlate] = useState('');
-  const [brand, setBrand] = useState('');
-  const [km, setKm] = useState(0);
-  const [fuel, setFuel] = useState('1/2');
-  const [mechanic, setMechanic] = useState('');
-  const [issue, setIssue] = useState('');
-  const [approvalStatus, setApprovalStatus] = useState('aprobada');
-  const [warrantyDays, setWarrantyDays] = useState(30);
+  const [doc, setDoc] = useState(() => editingClient.document || '');
+  const [clientName, setClientName] = useState(() => editingClient.name || '');
+  const [phone, setPhone] = useState(() => editingClient.phone || '');
+  const [plate, setPlate] = useState(() => editingVehicle.plate || '');
+  const [brand, setBrand] = useState(() =>
+    editingOrder ? `${editingVehicle.brand || ''} ${editingVehicle.model || ''}`.trim() : ''
+  );
+  const [km, setKm] = useState(() => editingVehicle.km || 0);
+  const [fuel, setFuel] = useState(() => editingVehicle.fuelLevel || '1/2');
+  const [mechanic, setMechanic] = useState(
+    () => editingOrder?.mechanicName || mechanics[0]?.name || 'Taller General'
+  );
+  const [issue, setIssue] = useState(() => editingOrder?.issueDescription || '');
+  const [approvalStatus, setApprovalStatus] = useState(() => editingOrder?.approvalStatus || 'aprobada');
+  const [warrantyDays, setWarrantyDays] = useState(() => editingOrder?.warrantyDays ?? 30);
 
   // Checklist State
-  const [checkCasco, setCheckCasco] = useState(true);
-  const [checkEspejos, setCheckEspejos] = useState(true);
-  const [checkRayones, setCheckRayones] = useState(false);
-  const [checkLuces, setCheckLuces] = useState(true);
-  const [checkAceite, setCheckAceite] = useState(true);
+  const [checkCasco, setCheckCasco] = useState(
+    () => (editingOrder?.visualCheck ? !!editingOrder.visualCheck.casco : true)
+  );
+  const [checkEspejos, setCheckEspejos] = useState(
+    () => (editingOrder?.visualCheck ? !!editingOrder.visualCheck.espejos : true)
+  );
+  const [checkRayones, setCheckRayones] = useState(
+    () => (editingOrder?.visualCheck ? !!editingOrder.visualCheck.rayones : false)
+  );
+  const [checkLuces, setCheckLuces] = useState(
+    () => (editingOrder?.visualCheck ? !!editingOrder.visualCheck.luces : true)
+  );
+  const [checkAceite, setCheckAceite] = useState(
+    () => (editingOrder?.visualCheck ? !!editingOrder.visualCheck.aceiteOk : true)
+  );
 
   // Draft Items
   const [selectedItemKey, setSelectedItemKey] = useState('');
   const [itemQty, setItemQty] = useState(1);
-  const [draftItems, setDraftItems] = useState([]);
+  const [draftItems, setDraftItems] = useState(
+    () => (editingOrder?.items ? [...editingOrder.items] : [])
+  );
   const [itemSearch, setItemSearch] = useState('');
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    if (editingOrderId) {
-      const order = workOrders.find((o) => o.id === editingOrderId);
-      if (order) {
-        const client = getClientById(order.clientId) || {};
-        const vehicle = getVehicleById(order.vehicleId) || {};
-
-        setDoc(client.document || '');
-        setClientName(client.name || '');
-        setPhone(client.phone || '');
-        setPlate(vehicle.plate || '');
-        setBrand(`${vehicle.brand || ''} ${vehicle.model || ''}`.trim());
-        setKm(vehicle.km || 0);
-        setFuel(vehicle.fuelLevel || '1/2');
-        setMechanic(order.mechanicName || (mechanics[0]?.name || ''));
-        setIssue(order.issueDescription || '');
-        setApprovalStatus(order.approvalStatus || 'aprobada');
-        setWarrantyDays(order.warrantyDays ?? 30);
-
-        if (order.visualCheck) {
-          setCheckCasco(!!order.visualCheck.casco);
-          setCheckEspejos(!!order.visualCheck.espejos);
-          setCheckRayones(!!order.visualCheck.rayones);
-          setCheckLuces(!!order.visualCheck.luces);
-          setCheckAceite(!!order.visualCheck.aceiteOk);
-        }
-
-        setDraftItems(order.items ? [...order.items] : []);
-        return;
-      }
-    }
-
-    setDoc('');
-    setClientName('');
-    setPhone('');
-    setPlate('');
-    setBrand('');
-    setKm(0);
-    setFuel('1/2');
-    setMechanic(mechanics[0]?.name || 'Taller General');
-    setIssue('');
-    setApprovalStatus('aprobada');
-    setWarrantyDays(30);
-    setCheckCasco(true);
-    setCheckEspejos(true);
-    setCheckRayones(false);
-    setCheckLuces(true);
-    setCheckAceite(true);
-    setDraftItems([]);
-    setSelectedItemKey('');
-    setItemQty(1);
-    setItemSearch('');
-    setItemSearch('');
-  }, [isOpen, editingOrderId, workOrders, getClientById, getVehicleById, mechanics]);
-
-  if (!isOpen) return null;
 
   const handleAddItem = () => {
     if (!selectedItemKey) {
@@ -217,14 +193,15 @@ export default function NewOrderModal({
   };
 
   return (
-    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[1000] flex items-center justify-center p-4 animate-in fade-in duration-200">
-      <div className="bg-dark-card border border-dark-border rounded-xl w-full max-w-4xl max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
-        <div className="p-5 px-6 border-b border-dark-border flex items-center justify-between">
-          <h3 className="text-base font-bold text-white flex items-center gap-2">
-            <i className="fa-solid fa-clipboard-list text-brand-500"></i> Recepción de Motocicleta & Órden de Trabajo
+    <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-[1000] flex items-center justify-center p-2 sm:p-4 animate-in fade-in duration-200">
+      <div className="bg-dark-card border border-dark-border rounded-xl w-full max-w-4xl max-h-[94vh] sm:max-h-[90vh] flex flex-col shadow-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+        <div className="p-3.5 sm:p-5 sm:px-6 border-b border-dark-border flex items-center justify-between gap-2">
+          <h3 className="text-sm sm:text-base font-bold text-white flex items-center gap-2 truncate">
+            <i className="fa-solid fa-clipboard-list text-brand-500 shrink-0"></i>
+            <span className="truncate">Recepción & Orden de Trabajo</span>
           </h3>
           <button
-            className="text-gray-400 hover:text-white p-1 rounded transition-colors cursor-pointer"
+            className="text-gray-400 hover:text-white p-1 rounded transition-colors cursor-pointer shrink-0"
             onClick={onClose}
           >
             <i className="fa-solid fa-xmark text-lg"></i>
@@ -232,7 +209,7 @@ export default function NewOrderModal({
         </div>
 
         <form onSubmit={handleSubmit} className="flex flex-col flex-1 overflow-hidden">
-          <div className="p-6 overflow-y-auto flex-1 flex flex-col gap-5">
+          <div className="p-3.5 sm:p-6 overflow-y-auto flex-1 flex flex-col gap-4 sm:gap-5">
             {/* Paso 1: Datos Cliente y Moto */}
             <div>
               <h4 className="text-brand-500 font-bold text-xs uppercase tracking-wider mb-3">
@@ -608,56 +585,94 @@ export default function NewOrderModal({
                 </div>
               </div>
 
-              <div className="bg-black/30 p-3.5 rounded-lg border border-dark-border">
-                <table className="w-full text-left text-xs">
-                  <thead>
-                    <tr className="border-b border-white/10 text-gray-400">
-                      <th className="py-2">Descripción</th>
-                      <th className="py-2">Tipo</th>
-                      <th className="py-2">Cant.</th>
-                      <th className="py-2">Precio Unit.</th>
-                      <th className="py-2">Subtotal</th>
-                      <th className="py-2 text-center w-10">Quitar</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {draftItems.length === 0 ? (
-                      <tr>
-                        <td colSpan="6" className="text-center py-4 text-gray-500">
-                          Ningún repuesto o servicio asignado aún.
-                        </td>
+              <div className="bg-black/30 p-3 sm:p-3.5 rounded-lg border border-dark-border">
+                {/* Móvil ítems de la orden */}
+                <div className="sm:hidden divide-y divide-white/5">
+                  {draftItems.length === 0 ? (
+                    <p className="text-center py-3 text-xs text-gray-500">
+                      Ningún repuesto o servicio asignado aún.
+                    </p>
+                  ) : (
+                    draftItems.map((item, index) => (
+                      <div key={index} className="py-2 flex items-center justify-between gap-2 text-xs">
+                        <div className="min-w-0">
+                          <p className="font-semibold text-white truncate">{item.name}</p>
+                          <div className="flex items-center gap-1.5 text-[11px] text-gray-400 mt-0.5">
+                            <span className="bg-white/5 px-1.5 py-0.5 rounded text-[10px]">
+                              {item.type === 'part' ? 'Repuesto' : 'Servicio'}
+                            </span>
+                            <span>{item.qty} × {formatMoney(item.price, currency)}</span>
+                          </div>
+                        </div>
+                        <div className="flex items-center gap-2 shrink-0">
+                          <span className="font-bold text-brand-500">
+                            {formatMoney(item.qty * item.price, currency)}
+                          </span>
+                          <button
+                            type="button"
+                            className="text-red-400 hover:text-red-300 p-1 cursor-pointer"
+                            onClick={() => handleRemoveDraftItem(index)}
+                          >
+                            <i className="fa-solid fa-trash"></i>
+                          </button>
+                        </div>
+                      </div>
+                    ))
+                  )}
+                </div>
+
+                {/* Escritorio ítems de la orden */}
+                <div className="hidden sm:block overflow-x-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr className="border-b border-white/10 text-gray-400">
+                        <th className="py-2">Descripción</th>
+                        <th className="py-2">Tipo</th>
+                        <th className="py-2">Cant.</th>
+                        <th className="py-2">Precio Unit.</th>
+                        <th className="py-2">Subtotal</th>
+                        <th className="py-2 text-center w-10">Quitar</th>
                       </tr>
-                    ) : (
-                      draftItems.map((item, index) => {
-                        const subtotal = item.qty * item.price;
-                        return (
-                          <tr key={index} className="border-b border-white/5 text-gray-200">
-                            <td className="py-2 font-semibold text-white">{item.name}</td>
-                            <td className="py-2">
-                              <span className="bg-white/5 px-2 py-0.5 rounded text-[11px] text-gray-400">
-                                {item.type === 'part' ? 'Repuesto' : 'Mano de Obra'}
-                              </span>
-                            </td>
-                            <td className="py-2">{item.qty}</td>
-                            <td className="py-2 text-gray-400">{formatMoney(item.price, currency)}</td>
-                            <td className="py-2 font-bold text-brand-500">
-                              {formatMoney(subtotal, currency)}
-                            </td>
-                            <td className="py-2 text-center">
-                              <button
-                                type="button"
-                                className="text-red-400 hover:text-red-300 p-1 cursor-pointer"
-                                onClick={() => handleRemoveDraftItem(index)}
-                              >
-                                <i className="fa-solid fa-trash"></i>
-                              </button>
-                            </td>
-                          </tr>
-                        );
-                      })
-                    )}
-                  </tbody>
-                </table>
+                    </thead>
+                    <tbody>
+                      {draftItems.length === 0 ? (
+                        <tr>
+                          <td colSpan="6" className="text-center py-4 text-gray-500">
+                            Ningún repuesto o servicio asignado aún.
+                          </td>
+                        </tr>
+                      ) : (
+                        draftItems.map((item, index) => {
+                          const subtotal = item.qty * item.price;
+                          return (
+                            <tr key={index} className="border-b border-white/5 text-gray-200">
+                              <td className="py-2 font-semibold text-white">{item.name}</td>
+                              <td className="py-2">
+                                <span className="bg-white/5 px-2 py-0.5 rounded text-[11px] text-gray-400">
+                                  {item.type === 'part' ? 'Repuesto' : 'Mano de Obra'}
+                                </span>
+                              </td>
+                              <td className="py-2">{item.qty}</td>
+                              <td className="py-2 text-gray-400">{formatMoney(item.price, currency)}</td>
+                              <td className="py-2 font-bold text-brand-500">
+                                {formatMoney(subtotal, currency)}
+                              </td>
+                              <td className="py-2 text-center">
+                                <button
+                                  type="button"
+                                  className="text-red-400 hover:text-red-300 p-1 cursor-pointer"
+                                  onClick={() => handleRemoveDraftItem(index)}
+                                >
+                                  <i className="fa-solid fa-trash"></i>
+                                </button>
+                              </td>
+                            </tr>
+                          );
+                        })
+                      )}
+                    </tbody>
+                  </table>
+                </div>
               </div>
 
               <div className="bg-brand-500/15 border border-brand-500/30 rounded-xl p-3.5 px-4 flex items-center justify-between mt-3.5">
@@ -667,7 +682,7 @@ export default function NewOrderModal({
             </div>
           </div>
 
-          <div className="p-4 px-6 border-t border-dark-border flex items-center justify-end gap-3 bg-black/20">
+          <div className="p-3 sm:p-4 sm:px-6 border-t border-dark-border flex items-center justify-end gap-2 sm:gap-3 bg-black/20">
             <button
               type="button"
               className="px-4 py-2 rounded-lg bg-white/5 border border-dark-border text-gray-300 hover:bg-white/10 text-sm font-semibold transition-all cursor-pointer"

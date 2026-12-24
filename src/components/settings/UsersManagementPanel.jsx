@@ -190,7 +190,51 @@ export default function UsersManagementPanel() {
         </button>
       </form>
 
-      <div className="overflow-x-auto">
+      {/* Vista móvil usuarios */}
+      <div className="md:hidden border border-dark-border rounded-xl divide-y divide-dark-border overflow-hidden">
+        {users.map((u) => (
+          <div key={u.id} className="p-3 flex flex-col gap-2 text-xs">
+            <div className="flex items-start justify-between gap-2">
+              <div className="min-w-0">
+                <p className="font-bold text-white truncate">{u.name}</p>
+                <p className="text-[11px] text-gray-400 truncate">{u.email}</p>
+              </div>
+              <span
+                className={`px-2 py-0.5 rounded-full text-[10px] font-bold shrink-0 ${
+                  u.isActive ? 'bg-emerald-500/15 text-emerald-400' : 'bg-red-500/15 text-red-400'
+                }`}
+              >
+                {u.isActive ? 'Activo' : 'Inactivo'}
+              </span>
+            </div>
+            <div className="flex items-center justify-between gap-2">
+              <span className="bg-brand-500/15 border border-brand-500/30 text-brand-400 px-2 py-0.5 rounded text-[10px] font-semibold">
+                {ROLE_LABELS[u.role] || u.role}
+              </span>
+              {u.id !== currentUser?.id && (
+                <div className="flex items-center gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleActive(u)}
+                    className="px-2 py-1 rounded bg-white/5 border border-dark-border text-gray-300 text-[11px] cursor-pointer"
+                  >
+                    {u.isActive ? 'Desactivar' : 'Activar'}
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleDeleteUser(u)}
+                    className="px-2 py-1 rounded bg-red-500/15 border border-red-500/30 text-red-400 text-[11px] cursor-pointer"
+                  >
+                    <i className="fa-solid fa-trash"></i>
+                  </button>
+                </div>
+              )}
+            </div>
+          </div>
+        ))}
+      </div>
+
+      <div className="hidden md:block overflow-x-auto">
         <table className="w-full text-left text-xs">
           <thead>
             <tr className="border-b border-dark-border text-gray-400 bg-white/[0.02]">
